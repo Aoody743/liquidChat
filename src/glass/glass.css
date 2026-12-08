@@ -3,7 +3,16 @@
   inset: 0;
   z-index: 0;
   pointer-events: none;
-  background-color: #eef2f8;
+  background-color: #f6f7f8;
+  background-image: none;
+}
+
+body[data-ds-dark-theme] .glass-backdrop {
+  background-color: #161719;
+  background-image: none;
+}
+
+.glass-backdrop.is-gradient {
   background-image:
     radial-gradient(ellipse at 18% 28%, rgba(255, 186, 204, 0.95), transparent 52%),
     radial-gradient(ellipse at 82% 18%, rgba(255, 214, 156, 0.9), transparent 48%),
@@ -13,7 +22,7 @@
   animation: glass-drift 32s ease-in-out infinite alternate;
 }
 
-body[data-ds-dark-theme] .glass-backdrop {
+body[data-ds-dark-theme] .glass-backdrop.is-gradient {
   background-color: #070910;
   background-image:
     radial-gradient(ellipse at 18% 28%, rgba(112, 42, 132, 0.85), transparent 52%),

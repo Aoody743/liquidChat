@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from 'react'
 
-export type BackgroundMode = 'gradient' | 'image'
+export type BackgroundMode = 'blank' | 'gradient' | 'image'
 
 type BackgroundState = {
   mode: BackgroundMode
@@ -9,7 +9,7 @@ type BackgroundState = {
 
 const STORAGE_KEY = 'liquidchat:background'
 
-const fallback: BackgroundState = { mode: 'gradient', imageUrl: null }
+const fallback: BackgroundState = { mode: 'blank', imageUrl: null }
 
 const readState = (): BackgroundState => {
   try {
@@ -22,8 +22,10 @@ const readState = (): BackgroundState => {
       return fallback
     }
     const record = parsed as { mode?: unknown; imageUrl?: unknown }
+    const mode: BackgroundMode =
+      record.mode === 'image' ? 'image' : record.mode === 'gradient' ? 'gradient' : 'blank'
     return {
-      mode: record.mode === 'image' ? 'image' : 'gradient',
+      mode,
       imageUrl: typeof record.imageUrl === 'string' ? record.imageUrl : null,
     }
   } catch {

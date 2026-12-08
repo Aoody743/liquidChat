@@ -18,6 +18,16 @@ export const BackgroundControl = () => {
       <div className="glass-controls-group" role="group" aria-label={t('glassBackgroundLabel')}>
         <button
           type="button"
+          className={mode === 'blank' ? 'is-active' : undefined}
+          onClick={() => {
+            setFailed(false)
+            setGlassBackground({ mode: 'blank' })
+          }}
+        >
+          {t('glassBlank')}
+        </button>
+        <button
+          type="button"
           className={mode === 'gradient' ? 'is-active' : undefined}
           onClick={() => {
             setFailed(false)

@@ -169,20 +169,22 @@ export const GlassLayer = () => {
         const hit = document.elementFromPoint(pointer.sx, pointer.sy)
         const overPopup =
           pointer.active && hit instanceof Element && hit.closest('[data-glass="modal"]') !== null
-        const stretchX = Math.max(-110, Math.min(110, pointer.vx * 0.05 * scaleX))
-        const stretchY = Math.max(-110, Math.min(110, -pointer.vy * 0.05 * scaleY))
+        const stretchX = Math.max(-28, Math.min(28, pointer.vx * 0.018 * scaleX))
+        const stretchY = Math.max(-28, Math.min(28, -pointer.vy * 0.018 * scaleY))
         const material = materialForTheme(themeRef.current)
         const wallpaper = imageRef.current
-        const useImage = backgroundModeRef.current === 'image' && wallpaper !== null
+        const backgroundMode = backgroundModeRef.current
+        const wallpaperMode =
+          backgroundMode === 'image' && wallpaper ? 'image' : backgroundMode === 'gradient' ? 'gradient' : 'blank'
         renderer.setMaterial(material)
-        renderer.setBackground(useImage ? 'image' : 'gradient', useImage ? wallpaper : null)
+        renderer.setBackground(wallpaperMode, wallpaperMode === 'image' ? wallpaper : null)
         renderer.setFlow({
           x: pointer.sx * scaleX,
           y: (cssHeight - pointer.sy) * scaleY,
-          radius: flowing && !overPopup ? 38 * scaleX : 0,
+          radius: flowing && !overPopup ? 14 * scaleX : 0,
           stretchX,
           stretchY,
-          merge: 78 * scaleX,
+          merge: 10 * scaleX,
         })
         const panels = collectPanels({
           width: cssWidth,
@@ -197,7 +199,7 @@ export const GlassLayer = () => {
         if (popupRenderer) {
           popupRenderer.setViewport(cssWidth, cssHeight, dpr)
           popupRenderer.setMaterial(material)
-          popupRenderer.setBackground(useImage ? 'image' : 'gradient', useImage ? wallpaper : null)
+          popupRenderer.setBackground(wallpaperMode, wallpaperMode === 'image' ? wallpaper : null)
           let popupOpen = false
           for (let index = 0; index < panels.count; index += 1) {
             if ((panels.extras[index * 4 + 1] ?? 0) > 0.5) {
@@ -211,10 +213,10 @@ export const GlassLayer = () => {
             popupRenderer.setFlow({
               x: pointer.sx * scaleX,
               y: (cssHeight - pointer.sy) * scaleY,
-              radius: flowing && overPopup ? 38 * scaleX : 0,
+              radius: flowing && overPopup ? 14 * scaleX : 0,
               stretchX,
               stretchY,
-              merge: 78 * scaleX,
+              merge: 10 * scaleX,
             })
             popupRenderer.render(time, panels)
           }
@@ -269,15 +271,20 @@ export const GlassLayer = () => {
     }
   }, [mode])
 
-  const imageStyle = imageUrl ? { backgroundImage: `url("${imageUrl.replace(/"/g, '')}")` } : undefined
+  const imageStyle =
+    backgroundMode === 'image' && imageUrl
+      ? { backgroundImage: `url("${imageUrl.replace(/"/g, '')}")` }
+      : undefined
+  const backdropClass =
+    backgroundMode === 'image' && imageUrl
+      ? 'glass-backdrop is-image'
+      : backgroundMode === 'gradient'
+        ? 'glass-backdrop is-gradient'
+        : 'glass-backdrop'
 
   return (
     <>
-      <div
-        className={imageUrl && backgroundMode === 'image' ? 'glass-backdrop is-image' : 'glass-backdrop'}
-        style={imageStyle}
-        aria-hidden="true"
-      />
+      <div className={backdropClass} style={imageStyle} aria-hidden="true" />
       {mode === 'webgl' ? (
         <>
           <canvas ref={canvasRef} className="glass-canvas" aria-hidden="true" />

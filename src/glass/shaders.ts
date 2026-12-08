@@ -51,7 +51,10 @@ vec3 sampleBackground(vec2 uv) {
   if (u_bgType == 1 && u_imageSize.x > 1.0) {
     return texture(u_image, coverUv(uv, u_resolution, u_imageSize)).rgb;
   }
-  return gradientBackground(uv, u_time, u_theme);
+  if (u_bgType == 2) {
+    return gradientBackground(uv, u_time, u_theme);
+  }
+  return mix(vec3(0.965, 0.968, 0.974), vec3(0.086, 0.088, 0.096), u_theme);
 }
 `
 
@@ -260,10 +263,10 @@ vec3 shadeGlass(float sdfPx, vec2 normal) {
   vec2 aspect = vec2(u_dpr * u_resolution.y / max(u_resolution.x, 1.0), u_dpr);
   vec2 offset = -normal * edgeFactor * u_refDistance * aspect;
   float offsetLen = length(offset);
-  if (offsetLen > 0.22) {
-    offset *= 0.22 / offsetLen;
+  if (offsetLen > 0.06) {
+    offset *= 0.06 / offsetLen;
   }
-  float sharpMix = clamp(edgeFactor, 0.0, 1.0) * 0.94;
+  float sharpMix = clamp(edgeFactor, 0.0, 1.0) * 0.28;
   vec3 color = sampleDispersion(v_uv, offset, u_refDispersion, sharpMix);
   float luma = dot(color, vec3(0.2126, 0.7152, 0.0722));
   color = mix(vec3(luma), color, 1.18);

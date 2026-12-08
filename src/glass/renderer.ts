@@ -161,8 +161,14 @@ export class GlassRenderer {
     this.material = material
   }
 
-  setBackground(mode: 'gradient' | 'image', image: HTMLImageElement | null) {
-    this.bgType = mode === 'image' && image ? 1 : 0
+  setBackground(mode: 'blank' | 'gradient' | 'image', image: HTMLImageElement | null) {
+    if (mode === 'image' && image) {
+      this.bgType = 1
+    } else if (mode === 'gradient') {
+      this.bgType = 2
+    } else {
+      this.bgType = 0
+    }
     if (this.image === image) {
       return
     }
