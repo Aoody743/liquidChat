@@ -25,7 +25,7 @@ UI components only gained `data-glass*` attributes and, in one welcome styleshee
 6. **Theme.** `materialForTheme()` swaps tint, IOR, dispersion, Fresnel, glare, and shadow when `body` is light or dark. The animated wallpaper uses the same switch.
 7. **Wallpaper control.** Gradient (default) or a local image, stored in `localStorage` under `liquidchat:background`.
 8. **Mobile / no WebGL2 / reduced transparency / sustained slow frames** use CSS `backdrop-filter` instead of the canvas. `?glass=webgl` and `?glass=css` override the choice.
-9. **GitHub Pages.** Production `publicPath` is `/liquidChat/`. `.github/workflows/pages.yml` builds on push to `main` and deploys with `actions/deploy-pages`.
+9. **GitHub Pages.** Production `publicPath` is `/liquidChat/`. `.github/workflows/pages.yml` builds on push to `main` and deploys with `actions/deploy-pages`. The first run needs Pages set to **GitHub Actions** in the repo settings; `GITHUB_TOKEN` cannot create the site.
 
 ## Renderer pipeline
 

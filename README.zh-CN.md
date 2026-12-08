@@ -73,6 +73,8 @@ API Key 和设置在 `localStorage`。会话和附件在 IndexedDB。导入历�
 
 推送到 `main` 会跑 [.github/workflows/pages.yml](.github/workflows/pages.yml)：安装依赖、类型检查、lint、以 `PUBLIC_PATH=/liquidChat/` 构建、上传 `dist/` 并发布到 GitHub Pages。
 
+第一次发布需要仓库所有者点一次 Pages（Actions 令牌不能替你创建站点）：打开 [Settings → Pages](https://github.com/Aoody743/liquidChat/settings/pages)，把 **Build and deployment → Source** 设为 **GitHub Actions**，然后重新运行失败的 **Deploy GitHub Pages** 工作流。之后每次推送到 `main` 都会更新 https://aoody743.github.io/liquidChat/ 。
+
 ## 许可证
 
 聊天部分 [MIT](LICENSE)，Copyright (c) 2026 DeepSeek。玻璃着色改自 liquid-glass-studio，Copyright (c) 2024 Charles Yin，同样是 MIT。构建会把两份许可证复制到 `dist/`。

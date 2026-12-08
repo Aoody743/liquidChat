@@ -53,6 +53,8 @@ Details, including every added and edited file: [docs/MODIFICATIONS.md](docs/MOD
 
 Pushes to `main` run [.github/workflows/pages.yml](.github/workflows/pages.yml): install, typecheck, lint, build with `PUBLIC_PATH=/liquidChat/`, upload `dist/`, deploy with GitHub Pages.
 
+The first deploy needs Pages switched on once (the Actions token cannot create the site): open [Settings → Pages](https://github.com/Aoody743/liquidChat/settings/pages) and set **Build and deployment → Source** to **GitHub Actions**. Then re-run the failed **Deploy GitHub Pages** workflow. After that, pushes to `main` publish https://aoody743.github.io/liquidChat/ .
+
 ## Layout
 
 ```text

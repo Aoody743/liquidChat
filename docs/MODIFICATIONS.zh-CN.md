@@ -28,7 +28,7 @@
 7. 主题：`useTheme()` 驱动 `materialForTheme()`。浅色偏白、菲涅尔更亮；深色偏冷色、暗边更重、高光更收敛。动态壁纸用同一套 0/1 主题系数。
 8. 背景：默认是缓慢移动的网格渐变。右上角「渐变 / 图片」可上传本地图片（缩小到长边 1600 后存 `localStorage` 键 `liquidchat:background`）。玻璃模糊的就是这张背景，所以换图后折射内容会跟着变。
 9. 性能：绘制分辨率长边封顶约 1920，模糊在半分辨率。持续低于帧预算时先降 DPR，再退到 CSS。`?glass=webgl` 强制 GPU，`?glass=css` 强制 CSS。宽度 ≤ 768px 默认走 CSS。
-10. 部署：生产构建 `publicPath` 为 `/liquidChat/`，对应项目 Pages 地址 `https://aoody743.github.io/liquidChat/`。`.github/workflows/pages.yml` 在推送到 `main` 时构建并部署。
+10. 部署：生产构建 `publicPath` 为 `/liquidChat/`，对应项目 Pages 地址 `https://aoody743.github.io/liquidChat/`。`.github/workflows/pages.yml` 在推送到 `main` 时构建并部署。首次需要在仓库设置里把 Pages 的 Source 选成 GitHub Actions（见 README），因为默认的 `GITHUB_TOKEN` 不能替所有者开通 Pages。
 
 ## 渲染管线
 
