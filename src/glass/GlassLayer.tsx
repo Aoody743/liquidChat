@@ -165,10 +165,6 @@ export const GlassLayer = () => {
         renderer.setViewport(cssWidth, cssHeight, dpr)
         const scaleX = canvasEl.width / cssWidth
         const scaleY = canvasEl.height / cssHeight
-        const flowing = pointer.active && !reduced.matches
-        const hit = document.elementFromPoint(pointer.sx, pointer.sy)
-        const overPopup =
-          pointer.active && hit instanceof Element && hit.closest('[data-glass="modal"]') !== null
         const stretchX = Math.max(-28, Math.min(28, pointer.vx * 0.018 * scaleX))
         const stretchY = Math.max(-28, Math.min(28, -pointer.vy * 0.018 * scaleY))
         const material = materialForTheme(themeRef.current)
@@ -181,10 +177,10 @@ export const GlassLayer = () => {
         renderer.setFlow({
           x: pointer.sx * scaleX,
           y: (cssHeight - pointer.sy) * scaleY,
-          radius: flowing && !overPopup ? 14 * scaleX : 0,
+          radius: 0.0,
           stretchX,
           stretchY,
-          merge: 10 * scaleX,
+          merge: 0.0,
         })
         const panels = collectPanels({
           width: cssWidth,
@@ -213,10 +209,10 @@ export const GlassLayer = () => {
             popupRenderer.setFlow({
               x: pointer.sx * scaleX,
               y: (cssHeight - pointer.sy) * scaleY,
-              radius: flowing && overPopup ? 14 * scaleX : 0,
+              radius: 0.0,
               stretchX,
               stretchY,
-              merge: 10 * scaleX,
+              merge: 0.0,
             })
             popupRenderer.render(time, panels)
           }
