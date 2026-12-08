@@ -175,4 +175,10 @@ export const zh = {
   glassImage: '图片',
   glassImagePick: '上传图片',
   glassImageFailed: '图片读取失败',
+  glassSettings: '玻璃外观',
+  glassRefraction: '折射',
+  glassBlur: '模糊',
+  glassTransparency: '通透度',
+  glassReset: '恢复默认',
+  glassCssHint: '当前设备使用简化效果，折射调节仅在 WebGL 模式生效。',
 } as const

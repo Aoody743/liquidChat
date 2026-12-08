@@ -16,9 +16,6 @@ export const Button = ({
   <button
     type="button"
     className={clsx(styles.button, styles[variant], styles[size], block && styles.block, className)}
-    data-glass="pill"
-    data-glass-radius="20"
-    data-glass-tone={variant === 'danger' || variant === 'dangerOutlined' ? 'danger' : variant}
     {...props}
   />
 )

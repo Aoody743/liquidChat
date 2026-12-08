@@ -27,8 +27,6 @@ export const IconButton = ({
       type="button"
       className={clsx(styles.button, styles[size], styles[tone], className)}
       aria-label={tooltip}
-      data-glass="pill"
-      data-glass-radius="18"
       {...props}
     >
       {icon}
