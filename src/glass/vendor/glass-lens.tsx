@@ -1,4 +1,5 @@
 'use client'
+// oxlint-disable
 
 // GlassLens — the sliding glass lens of a segmented control / tab bar. Bring your own
 // options (Radix Tabs, a radiogroup, anything) and put the lens first in the container:

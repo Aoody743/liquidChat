@@ -1,3 +1,4 @@
+// oxlint-disable
 // dom-snapshot — paints a DOM subtree into a Canvas2D context at its on-screen position.
 //
 // A WebGL lens cannot read the page's pixels, so glass that bends the page needs the
