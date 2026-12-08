@@ -104,14 +104,17 @@ export class GlassRenderer {
     stretchY: 0,
     merge: 64,
   }
+  private readonly transparent: boolean
+  private layer = 0
 
-  constructor(canvas: HTMLCanvasElement) {
+  constructor(canvas: HTMLCanvasElement, options?: { transparent?: boolean }) {
+    this.transparent = options?.transparent === true
     const gl = canvas.getContext('webgl2', {
-      alpha: false,
+      alpha: this.transparent,
       antialias: false,
       depth: false,
       stencil: false,
-      premultipliedAlpha: true,
+      premultipliedAlpha: !this.transparent,
       powerPreference: 'high-performance',
     })
     if (!gl) {
@@ -176,6 +179,21 @@ export class GlassRenderer {
     gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false)
     this.imageWidth = image.naturalWidth || image.width
     this.imageHeight = image.naturalHeight || image.height
+  }
+
+  setLayer(layer: 0 | 1) {
+    this.layer = layer
+  }
+
+  clearTransparent() {
+    if (!this.transparent) {
+      return
+    }
+    const gl = this.gl
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null)
+    gl.viewport(0, 0, this.bufferWidth, this.bufferHeight)
+    gl.clearColor(0, 0, 0, 0)
+    gl.clear(gl.COLOR_BUFFER_BIT)
   }
 
   setFlow(flow: {
@@ -285,6 +303,14 @@ export class GlassRenderer {
     const gl = this.gl
     gl.bindFramebuffer(gl.FRAMEBUFFER, null)
     gl.viewport(0, 0, this.bufferWidth, this.bufferHeight)
+    if (this.transparent) {
+      gl.enable(gl.BLEND)
+      gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA)
+      gl.clearColor(0, 0, 0, 0)
+      gl.clear(gl.COLOR_BUFFER_BIT)
+    } else {
+      gl.disable(gl.BLEND)
+    }
     gl.useProgram(this.glassProgram)
     this.setCommonBackground(
       this.glassProgram,
@@ -328,6 +354,7 @@ export class GlassRenderer {
     this.uniform1f(this.glassProgram, 'u_cursorRadius', this.flow.radius)
     this.uniform2f(this.glassProgram, 'u_cursorStretch', this.flow.stretchX, this.flow.stretchY)
     this.uniform1f(this.glassProgram, 'u_merge', this.flow.merge)
+    this.uniform1f(this.glassProgram, 'u_layer', this.layer)
     gl.drawArrays(gl.TRIANGLES, 0, 6)
   }
 

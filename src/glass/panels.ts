@@ -104,7 +104,7 @@ export const collectPanels = (view: PanelView): PanelBuffers => {
     item.halfW = Math.max(1, (rect.width / 2) * view.scaleX)
     item.halfH = Math.max(1, (rect.height / 2) * view.scaleY)
     item.radius = radius * ((view.scaleX + view.scaleY) * 0.5)
-    item.modal = kind === 'modal' ? 1 : 0
+    item.modal = el.closest('[data-glass="modal"]') ? 1 : 0
     used += 1
   }
 

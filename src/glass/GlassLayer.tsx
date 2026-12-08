@@ -25,6 +25,7 @@ export const GlassLayer = () => {
   const imageUrl = useBackgroundImageUrl()
   const [mode, setMode] = useState<GlassMode>(resolveInitialMode)
   const canvasRef = useRef<HTMLCanvasElement>(null)
+  const popupRef = useRef<HTMLCanvasElement>(null)
   const blockedRef = useRef(false)
   const themeRef = useRef(theme)
   const backgroundModeRef = useRef(backgroundMode)
@@ -95,12 +96,17 @@ export const GlassLayer = () => {
       return
     }
     const canvas = canvasRef.current
-    if (!canvas) {
+    const popupCanvas = popupRef.current
+    if (!canvas || !popupCanvas) {
       return
     }
     let renderer: GlassRenderer
+    let popupRenderer: GlassRenderer | null = null
     try {
       renderer = new GlassRenderer(canvas)
+      renderer.setLayer(0)
+      popupRenderer = new GlassRenderer(popupCanvas, { transparent: true })
+      popupRenderer.setLayer(1)
     } catch (error) {
       const message = error instanceof Error ? error.message : 'WebGL2 failed'
       document.body.dataset.glassError = message.slice(0, 400)
@@ -136,6 +142,7 @@ export const GlassLayer = () => {
           blockedRef.current = true
           document.body.dataset.glassError = 'frame budget exceeded'
           renderer.dispose()
+          popupRenderer?.dispose()
           setMode('css')
           return
         }
@@ -159,18 +166,24 @@ export const GlassLayer = () => {
         const scaleX = canvasEl.width / cssWidth
         const scaleY = canvasEl.height / cssHeight
         const flowing = pointer.active && !reduced.matches
+        const hit = document.elementFromPoint(pointer.sx, pointer.sy)
+        const overPopup =
+          pointer.active && hit instanceof Element && hit.closest('[data-glass="modal"]') !== null
+        const stretchX = Math.max(-110, Math.min(110, pointer.vx * 0.05 * scaleX))
+        const stretchY = Math.max(-110, Math.min(110, -pointer.vy * 0.05 * scaleY))
+        const material = materialForTheme(themeRef.current)
+        const wallpaper = imageRef.current
+        const useImage = backgroundModeRef.current === 'image' && wallpaper !== null
+        renderer.setMaterial(material)
+        renderer.setBackground(useImage ? 'image' : 'gradient', useImage ? wallpaper : null)
         renderer.setFlow({
           x: pointer.sx * scaleX,
           y: (cssHeight - pointer.sy) * scaleY,
-          radius: flowing ? 38 * scaleX : 0,
-          stretchX: Math.max(-110, Math.min(110, pointer.vx * 0.05 * scaleX)),
-          stretchY: Math.max(-110, Math.min(110, -pointer.vy * 0.05 * scaleY)),
+          radius: flowing && !overPopup ? 38 * scaleX : 0,
+          stretchX,
+          stretchY,
           merge: 78 * scaleX,
         })
-        renderer.setMaterial(materialForTheme(themeRef.current))
-        const wallpaper = imageRef.current
-        const useImage = backgroundModeRef.current === 'image' && wallpaper !== null
-        renderer.setBackground(useImage ? 'image' : 'gradient', useImage ? wallpaper : null)
         const panels = collectPanels({
           width: cssWidth,
           height: cssHeight,
@@ -181,6 +194,31 @@ export const GlassLayer = () => {
         })
         const time = reduced.matches ? 0 : now / 1000
         renderer.render(time, panels)
+        if (popupRenderer) {
+          popupRenderer.setViewport(cssWidth, cssHeight, dpr)
+          popupRenderer.setMaterial(material)
+          popupRenderer.setBackground(useImage ? 'image' : 'gradient', useImage ? wallpaper : null)
+          let popupOpen = false
+          for (let index = 0; index < panels.count; index += 1) {
+            if ((panels.extras[index * 4 + 1] ?? 0) > 0.5) {
+              popupOpen = true
+              break
+            }
+          }
+          if (!popupOpen) {
+            popupRenderer.clearTransparent()
+          } else {
+            popupRenderer.setFlow({
+              x: pointer.sx * scaleX,
+              y: (cssHeight - pointer.sy) * scaleY,
+              radius: flowing && overPopup ? 38 * scaleX : 0,
+              stretchX,
+              stretchY,
+              merge: 78 * scaleX,
+            })
+            popupRenderer.render(time, panels)
+          }
+        }
       }
       if (!document.hidden) {
         frame = requestAnimationFrame(loop)
@@ -227,6 +265,7 @@ export const GlassLayer = () => {
       window.removeEventListener('pointermove', onPointerMove)
       window.removeEventListener('pointerleave', onPointerLeave)
       renderer.dispose()
+      popupRenderer?.dispose()
     }
   }, [mode])
 
@@ -239,7 +278,12 @@ export const GlassLayer = () => {
         style={imageStyle}
         aria-hidden="true"
       />
-      {mode === 'webgl' ? <canvas ref={canvasRef} className="glass-canvas" aria-hidden="true" /> : null}
+      {mode === 'webgl' ? (
+        <>
+          <canvas ref={canvasRef} className="glass-canvas" aria-hidden="true" />
+          <canvas ref={popupRef} className="glass-canvas glass-canvas-popup" aria-hidden="true" />
+        </>
+      ) : null}
       <BackgroundControl />
     </>
   )

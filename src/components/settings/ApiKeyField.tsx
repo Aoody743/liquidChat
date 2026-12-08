@@ -28,7 +28,7 @@ export const ApiKeyField = ({ editor }: { editor: ApiKeyEditor }) => {
       <div className={styles.apiKey}>
         <div className={styles.label}>{t('apiKeyStart')}</div>
         {apiKey && !editing ? (
-          <div className={styles.apiKeySaved}>
+          <div className={styles.apiKeySaved} data-glass-well="">
             <span className={styles.apiKeyMask}>{'*'.repeat(apiKey.length)}</span>
             <IconButton
               tone="primary"
@@ -38,7 +38,7 @@ export const ApiKeyField = ({ editor }: { editor: ApiKeyEditor }) => {
             />
           </div>
         ) : (
-          <div className={styles.apiKeyInput}>
+          <div className={styles.apiKeyInput} data-glass-well="">
             <input
               type="password"
               placeholder={t('apiKeyPlaceholder')}

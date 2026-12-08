@@ -49,15 +49,17 @@ export const Modal = ({
   }, [])
 
   return createPortal(
-    <div
-      className={styles.overlay}
-      data-glass-overlay=""
-      onMouseDown={(event) => event.target === event.currentTarget && onClose()}
-    >
+    <>
+      <div
+        className={styles.overlay}
+        data-glass-overlay=""
+        onMouseDown={(event) => event.target === event.currentTarget && onClose()}
+      />
+      <div className={styles.stage}>
       <div
         className={clsx(styles.content, className)}
         data-glass="modal"
-        data-glass-radius="24"
+        data-glass-radius="28"
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
@@ -79,7 +81,8 @@ export const Modal = ({
         {children ? <div className={clsx(styles.main, mainClassName)}>{children}</div> : null}
         {footer ? <div className={styles.footer}>{footer}</div> : null}
       </div>
-    </div>,
+      </div>
+    </>,
     document.body
   )
 }

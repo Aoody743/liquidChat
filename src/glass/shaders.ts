@@ -32,29 +32,18 @@ vec2 coverUv(vec2 uv, vec2 canvasSize, vec2 imageSize) {
 
 vec3 gradientBackground(vec2 uv, float time, float theme) {
   vec2 p = uv;
-  vec2 a = vec2(0.22 + 0.08 * sin(time * 0.17), 0.30 + 0.10 * cos(time * 0.13));
-  vec2 b = vec2(0.78 + 0.08 * cos(time * 0.11), 0.60 + 0.12 * sin(time * 0.15));
-  vec2 c = vec2(0.48 + 0.16 * sin(time * 0.09 + 1.2), 0.78 + 0.06 * cos(time * 0.12));
-  vec2 d = vec2(0.64 + 0.10 * cos(time * 0.08), 0.22 + 0.10 * sin(time * 0.10));
-  float da = length(p - a);
-  float db = length(p - b);
-  float dc = length(p - c);
-  float dd = length(p - d);
-  vec3 lightBase = vec3(0.93, 0.95, 0.98);
-  vec3 darkBase = vec3(0.045, 0.055, 0.09);
-  vec3 col = mix(lightBase, darkBase, theme);
-  col = mix(col, mix(vec3(0.98, 0.76, 0.84), vec3(0.42, 0.16, 0.48), theme), exp(-da * da * 7.0));
-  col = mix(col, mix(vec3(0.58, 0.76, 0.99), vec3(0.08, 0.28, 0.52), theme), exp(-db * db * 6.0));
-  col = mix(col, mix(vec3(0.78, 0.68, 0.98), vec3(0.16, 0.14, 0.42), theme), exp(-dc * dc * 5.5));
-  col = mix(col, mix(vec3(0.99, 0.90, 0.70), vec3(0.46, 0.22, 0.28), theme), exp(-dd * dd * 8.0));
-  float grid = max(
-    smoothstep(0.07, 0.02, abs(fract(uv.x * 16.0 + time * 0.02) - 0.5)),
-    smoothstep(0.07, 0.02, abs(fract(uv.y * 10.0) - 0.5))
-  );
-  col = mix(col, mix(vec3(0.12, 0.16, 0.28), vec3(0.92), theme), grid * 0.62);
-  float disc = smoothstep(0.16, 0.145, length(p - a));
-  disc = max(disc, smoothstep(0.12, 0.105, length(p - b)));
-  col = mix(col, mix(vec3(0.95, 0.35, 0.45), vec3(0.25, 0.55, 1.0), theme), disc);
+  float t = time * 0.12;
+  vec3 sky = mix(vec3(0.80, 0.90, 0.98), vec3(0.07, 0.10, 0.20), theme);
+  vec3 bloom = mix(vec3(0.98, 0.84, 0.90), vec3(0.28, 0.12, 0.30), theme);
+  vec3 mist = mix(vec3(0.86, 0.90, 0.99), vec3(0.10, 0.18, 0.28), theme);
+  vec3 dune = mix(vec3(0.98, 0.93, 0.84), vec3(0.18, 0.14, 0.16), theme);
+  float wash = sin(p.x * 1.6 + t) * cos(p.y * 1.2 - t * 0.6);
+  vec3 col = mix(sky, bloom, smoothstep(-0.6, 0.85, wash));
+  col = mix(col, mist, 0.45 * smoothstep(-0.3, 0.9, sin((p.x - p.y) * 1.3 - t * 0.4)));
+  vec2 glow = vec2(0.72 + 0.06 * sin(t * 0.8), 0.38 + 0.04 * cos(t * 0.6));
+  col = mix(col, dune, exp(-dot(p - glow, p - glow) * 2.4));
+  float horizon = exp(-pow(p.y - (0.58 + 0.03 * sin(t)), 2.0) * 14.0);
+  col = mix(col, mix(vec3(1.0, 0.90, 0.82), vec3(0.55, 0.42, 0.78), theme), horizon * 0.55);
   return clamp(col, 0.0, 1.0);
 }
 
@@ -146,6 +135,7 @@ uniform vec2 u_cursor;
 uniform float u_cursorRadius;
 uniform vec2 u_cursorStretch;
 uniform float u_merge;
+uniform float u_layer;
 
 ${backgroundLib}
 
@@ -193,13 +183,15 @@ float panelDistance(vec2 frag, int index) {
 }
 
 float bodyDistance(vec2 frag) {
+  bool popupLayer = u_layer > 0.5;
   float dist = sdCursor(frag);
   float reach = max(u_merge, 1.0);
   for (int i = 0; i < MAX_PANELS; i++) {
     if (i >= u_count) {
       break;
     }
-    if (u_extras[i].y > 0.5) {
+    bool popup = u_extras[i].y > 0.5;
+    if (popup != popupLayer) {
       continue;
     }
     vec2 p = frag - u_rects[i].xy;
@@ -311,41 +303,31 @@ vec3 shadeGlass(float sdfPx, vec2 normal) {
 
 void main() {
   float bodySdf = bodyDistance(gl_FragCoord.xy);
-  float modalSdf = modalDistance(gl_FragCoord.xy);
   vec2 bodyN = vec2(0.0, 1.0);
-  vec2 modalN = vec2(0.0, 1.0);
   if (bodySdf < 96.0 * u_dpr) {
     bodyN = fieldNormal(gl_FragCoord.xy, 0.0);
   }
-  if (modalSdf < 96.0 * u_dpr) {
-    modalN = fieldNormal(gl_FragCoord.xy, 1.0);
-  }
   float bodyWidth = max(fwidth(bodySdf), 0.75);
-  float modalWidth = max(fwidth(modalSdf), 0.75);
-  bool hasModal = modalSdf < 1e4;
+  float coverage = 1.0 - smoothstep(-bodyWidth, bodyWidth, bodySdf);
+  vec3 glass = coverage > 0.001 ? shadeGlass(bodySdf, bodyN) : vec3(0.0);
+  glass = clamp(glass, 0.0, 1.0);
+  if (any(isnan(glass))) {
+    glass = vec3(1.0);
+  }
+
+  if (u_layer > 0.5) {
+    fragColor = vec4(glass, coverage);
+    return;
+  }
 
   vec3 color = sampleBackground(v_uv);
-  float shadowSdf = hasModal ? min(bodySdf, modalSdf) : bodySdf;
-  if (shadowSdf > 0.0 && shadowSdf < 72.0 * u_dpr) {
-    color *= 1.0 - exp(-shadowSdf / (16.0 * u_dpr)) * u_shadow;
+  if (bodySdf > 0.0 && bodySdf < 72.0 * u_dpr) {
+    color *= 1.0 - exp(-bodySdf / (16.0 * u_dpr)) * u_shadow;
   }
-
-  if (bodySdf < bodyWidth * 1.5) {
-    float coverage = 1.0 - smoothstep(-bodyWidth, bodyWidth, bodySdf);
-    color = mix(color, shadeGlass(bodySdf, bodyN), coverage);
-  }
-  if (hasModal) {
-    float outside = smoothstep(-modalWidth, modalWidth * 1.4, modalSdf);
-    color = mix(color, color * (1.0 - u_scrim), outside);
-    if (modalSdf < modalWidth * 1.5) {
-      float coverage = 1.0 - smoothstep(-modalWidth, modalWidth, modalSdf);
-      color = mix(color, shadeGlass(modalSdf, modalN), coverage);
-    }
-  }
-  color = clamp(color, 0.0, 1.0);
+  color = mix(color, glass, coverage);
   if (any(isnan(color))) {
     color = sampleBackground(v_uv);
   }
-  fragColor = vec4(color, 1.0);
+  fragColor = vec4(clamp(color, 0.0, 1.0), 1.0);
 }
 `
