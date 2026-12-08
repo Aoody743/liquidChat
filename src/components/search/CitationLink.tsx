@@ -8,13 +8,29 @@ import { SourceCard } from './SourceCard.js'
  * 角标使用带 link 角色的 span，可嵌入链接文字。样式由 .ds-markdown-cite 提供。
  */
 export const CitationLink = ({ source }: { source: Source }) => {
-  const open = (event: MouseEvent<HTMLElement>) => {
+  const open = () => window.open(source.url, '_blank', 'noopener,noreferrer')
+  const onClick = (event: MouseEvent<HTMLElement>) => {
     event.preventDefault()
     event.stopPropagation()
-    window.open(source.url, '_blank', 'noopener,noreferrer')
+    open()
   }
   const renderTrigger: HoverCardTrigger = ({ domRef, domProps }) => (
-    <span ref={domRef} className="ds-markdown-cite" {...domProps} role="link" onClick={open}>
+    <span
+      ref={domRef}
+      className="ds-markdown-cite"
+      {...domProps}
+      role="link"
+      tabIndex={0}
+      aria-label={source.title}
+      onClick={onClick}
+      onKeyDown={(event) => {
+        if (event.key === 'Enter') {
+          event.preventDefault()
+          event.stopPropagation()
+          open()
+        }
+      }}
+    >
       {source.index}
     </span>
   )

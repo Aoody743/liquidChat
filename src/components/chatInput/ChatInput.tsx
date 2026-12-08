@@ -1,13 +1,11 @@
 import clsx from 'clsx'
-import { memo, useCallback, useEffect, useLayoutEffect, useRef } from 'react'
+import { memo, useCallback, useEffect, useId, useRef } from 'react'
 import {
-  IconGlobeLanguageOutline14,
   IconPaperclipOutline16,
   IconSendOutline16,
   IconStopFill16,
-  IconThinkOutline14,
 } from '../base/icons.js'
-import { setSearch, setThinking, useSettings } from '../../services/settings.js'
+import { useSettings } from '../../services/settings.js'
 import { useIsMobile } from '../../app/viewport.js'
 import { sendMessage, stopReply, useChatStore } from '../../services/chat/store.js'
 import {
@@ -22,7 +20,6 @@ import {
 } from '../../services/chat/drafts.js'
 import { stopReadAloud } from '../../services/speech/readAloud.js'
 import { IconButton } from '../base/IconButton.js'
-import { Tooltip } from '../base/Tooltip.js'
 import { ensureApiKey } from '../settings/settingsDialogState.js'
 import { DragMask, useFileDrop } from './DragMask.js'
 import { showToast } from '../base/toastState.js'
@@ -33,9 +30,27 @@ import { VoiceButton } from './VoiceButton.js'
 import { Spectrum } from './Spectrum.js'
 import { useTranslate } from '../../i18n/index.js'
 import styles from './ChatInput.module.css'
-import { ReferenceSurface } from '../../glass/ReferenceSurface.js'
+import { GlassButton } from '../../glass/vendor/glass-button.js'
+import { sweepFrom, sweepPage, warmSweep } from '../../glass/vendor/glass-sweep.js'
+import { ClearGlassSurface } from '../../glass/ClearGlassSurface.js'
+import { ReasoningControl } from './ReasoningControl.js'
 
-/** 输入框：自适应高度的文本框 + 文件 + 深度思考与智能搜索开关 + 语音输入 + 发送 / 停止 */
+const sendSweepColors = ['#29478f', '#527deb', '#9fdcff', '#e5f4ff']
+const sendSweepTiming = {
+  gather: 90,
+  hold: 0.7,
+  snap: 150,
+  strike: 1.55,
+  letGo: 180,
+  wave: {
+    travel: 0.95,
+    rimFade: 0.68,
+    hairlineLinger: 0.16,
+    hairlineFade: 0.85,
+    particleLife: 1.05,
+  },
+}
+
 export const ChatInput = memo(function ChatInput({ sessionId }: { sessionId: string | null }) {
   // 切换目标时释放录音、转写和 DOM 状态；文字与附件由草稿服务保留。
   return <Input key={sessionId === null ? 'new' : `session:${sessionId}`} sessionId={sessionId} />
@@ -50,30 +65,12 @@ const Input = ({ sessionId }: { sessionId: string | null }) => {
   const streaming = useChatStore(
     (state) => sessionId !== null && Object.hasOwn(state.streaming, sessionId)
   )
-  const thinking = useSettings((state) => state.thinking)
   const importingHistory = useChatStore((state) => state.importingHistory)
   const isMobile = useIsMobile()
-  const search = useSettings((state) => state.search)
+  const composerId = useId()
   const fileInputRef = useRef<HTMLInputElement>(null)
   const textareaRef = useRef<HTMLTextAreaElement>(null)
-  const togglesRef = useRef<HTMLDivElement>(null)
-
-  useLayoutEffect(() => {
-    const toggles = togglesRef.current
-    if (!toggles) {
-      return
-    }
-
-    const updateLabels = () => {
-      toggles.classList.remove(styles.collapsedToggles)
-      toggles.classList.toggle(styles.collapsedToggles, toggles.scrollWidth > toggles.clientWidth)
-    }
-
-    updateLabels()
-    const observer = new ResizeObserver(updateLabels)
-    observer.observe(toggles)
-    return () => observer.disconnect()
-  }, [t])
+  const sendButtonRef = useRef<HTMLButtonElement>(null)
 
   const acceptFiles = (files: File[]) => {
     if (files.length === 0 || useChatStore.getState().importingHistory || !ensureApiKey()) {
@@ -133,6 +130,11 @@ const Input = ({ sessionId }: { sessionId: string | null }) => {
   // 排队、上传中或上传失败的附件都留在输入框，全部上传成功后才能发送
   const canSend = !importingHistory && !streaming && voice.status === 'idle' && draftReady
 
+  useEffect(() => {
+    const button = sendButtonRef.current
+    return canSend && button ? warmSweep(button, 'center') : undefined
+  }, [canSend])
+
   const send = () => {
     if (
       useChatStore.getState().importingHistory ||
@@ -141,6 +143,7 @@ const Input = ({ sessionId }: { sessionId: string | null }) => {
     ) {
       return
     }
+    const origin = sendButtonRef.current ? sweepFrom(sendButtonRef.current, 'center') : null
     // 文本与上传完成态由提交动作读取最新快照，不使用上一次渲染的草稿。
     if (!sendMessage(sessionId)) {
       return
@@ -151,25 +154,40 @@ const Input = ({ sessionId }: { sessionId: string | null }) => {
     } else {
       textareaRef.current?.focus()
     }
+    if (origin) {
+      // Keep the pressed button's coordinates, but sample the painted conversation.
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          sweepPage({
+            at: origin.at,
+            span: origin.span,
+            above: origin.above,
+            from: 'center',
+            under: null,
+            colors: sendSweepColors,
+            tune: sendSweepTiming,
+            work: Promise.resolve(),
+          })
+        })
+      })
+    }
   }
 
   return (
-    <div
-      className={clsx(styles.wrapper, sessionId === null ? styles.home : styles.session)}
-      data-glass-composer=""
-      onClick={(event) => {
-        if (event.target === event.currentTarget) {
-          textareaRef.current?.focus({ preventScroll: true })
-        }
-      }}
-    >
-      <div className="glass-composer-field" data-glass="input" data-glass-radius="28" data-glass-host="" data-glass-kind="input">
-        <ReferenceSurface kind="input" staticGlass />
+    <div id={composerId} className={styles.composer}>
+      <ClearGlassSurface
+        className={styles.wrapper}
+        onClick={(event) => {
+          if (event.target === event.currentTarget) {
+            textareaRef.current?.focus({ preventScroll: true })
+          }
+        }}
+      >
         <DraftAttachments items={attachments} onRetry={retryFile} onRemove={removeFile} />
         <div className={styles.textareaWrapper}>
           <textarea
             ref={textareaRef}
-          data-glass-text=""
+            aria-label={t('chatInputPlaceholderChat')}
             className={clsx(styles.textarea, recording && isMobile && styles.textareaHidden)}
             placeholder={t('chatInputPlaceholderChat')}
             rows={2}
@@ -204,46 +222,34 @@ const Input = ({ sessionId }: { sessionId: string | null }) => {
             {`${text}\n`}
           </div>
         </div>
-      </div>
-      <div className={styles.functionRow} data-glass-composer-tools="">
-        {/* 深度思考 / 智能搜索开关，tooltip 在按钮上方 */}
-        <div ref={togglesRef} className={styles.toggles}>
-          <Tooltip content={t('deactivatedThinkTooltip')}>
-            <button
-              type="button"
-              className={clsx(styles.toggle, thinking && styles.selected)}
-              data-glass="pill"
-              data-glass-radius="999"
-              data-glass-host=""
-              data-glass-kind="button"
-              aria-label={t('thinkingSwitch')}
-              aria-pressed={thinking}
-              onClick={() => setThinking(!thinking)}
-            >
-              <ReferenceSurface />
-              <IconThinkOutline14 />
-              <span className={styles.toggleLabel} data-glass-text="">{t('thinkingSwitch')}</span>
-            </button>
-          </Tooltip>
-          <Tooltip content={t('deactivatedSearchTooltip')}>
-            <button
-              type="button"
-              className={clsx(styles.toggle, search && styles.selected)}
-              data-glass="pill"
-              data-glass-radius="999"
-              data-glass-host=""
-              data-glass-kind="button"
-              aria-label={t('search')}
-              aria-pressed={search}
-              onClick={() => setSearch(!search)}
-            >
-              <ReferenceSurface />
-              <IconGlobeLanguageOutline14 />
-              <span className={styles.toggleLabel} data-glass-text="">{t('search')}</span>
-            </button>
-          </Tooltip>
-        </div>
+      </ClearGlassSurface>
+      <div className={styles.functionRow}>
+        <IconButton
+          size="m"
+          icon={<IconPaperclipOutline16 />}
+          tooltip={t('uploadFile')}
+          disabled={importingHistory}
+          onClick={() => ensureApiKey() && fileInputRef.current?.click()}
+        />
+        <input
+          ref={fileInputRef}
+          type="file"
+          multiple
+          hidden
+          accept={ACCEPT}
+          onChange={(event) => {
+            acceptFiles(Array.from(event.target.files ?? []))
+            event.target.value = ''
+          }}
+        />
         <div className={styles.right}>
+          {!recording ? (
+            <ReasoningControl
+              anchor={`[id="${composerId}"]`}
+              docked={sessionId !== null || isMobile}
+              disabled={importingHistory}
+            />
+          ) : null}
           <VoiceButton
             status={voice.status}
             disabled={!voice.available}
@@ -257,59 +263,31 @@ const Input = ({ sessionId }: { sessionId: string | null }) => {
               }
             }}
           />
-          <IconButton
-            size="m"
-            tone="primary"
-            icon={<IconPaperclipOutline16 />}
-            tooltip={t('uploadFile')}
-            data-glass="control"
-            data-glass-radius="999"
-            disabled={importingHistory}
-            onClick={() => ensureApiKey() && fileInputRef.current?.click()}
-          />
-          <input
-            ref={fileInputRef}
-            type="file"
-            multiple
-            hidden
-            accept={ACCEPT}
-            onChange={(event) => {
-              acceptFiles(Array.from(event.target.files ?? []))
-              event.target.value = ''
-            }}
-          />
           {streaming && sessionId ? (
-            <button
+            <GlassButton
               type="button"
-              className={styles.sendButton}
-              data-glass="pill"
-              data-glass-radius="999"
-              data-glass-host=""
-              data-glass-kind="button"
+              size="md"
+              material="tinted"
+              className={clsx(styles.tool, 'workspace-primary')}
+              icon={<IconStopFill16 />}
               aria-label={t('chatInputStopButtonTooltip')}
               onClick={() => {
                 stopReadAloud()
                 stopReply(sessionId)
               }}
-            >
-              <ReferenceSurface />
-              <IconStopFill16 />
-            </button>
+            />
           ) : (
-            <button
+            <GlassButton
+              ref={sendButtonRef}
               type="button"
-              className={clsx(styles.sendButton, !canSend && styles.disabled)}
-              data-glass="pill"
-              data-glass-radius="999"
-              data-glass-host=""
-              data-glass-kind="button"
+              size="md"
+              material={canSend ? 'tinted' : 'clear'}
+              className={clsx(styles.tool, canSend && 'workspace-primary')}
+              icon={<IconSendOutline16 />}
               aria-label={t('send')}
-              aria-disabled={!canSend}
+              disabled={!canSend}
               onClick={send}
-            >
-              <ReferenceSurface />
-              <IconSendOutline16 />
-            </button>
+            />
           )}
         </div>
       </div>

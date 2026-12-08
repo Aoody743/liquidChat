@@ -4,6 +4,7 @@ import { useTranslate } from '../../i18n/index.js'
 import { useUploads } from '../../services/attachments.js'
 import type { FileAttachment } from '../../services/chat/types.js'
 import { IconPhotoErrorFill20, IconRefreshOutline16 } from '../base/icons.js'
+import { GlassButton } from '../../glass/vendor/glass-button.js'
 import { Tooltip } from '../base/Tooltip.js'
 import { FileCard } from '../files/FileCard.js'
 import { useFileView } from '../files/useFileView.js'
@@ -96,6 +97,7 @@ export const MessageFile = ({
       const retryLabel = t('uploadRetry', { message: errorText ?? t('uploadFileStatusFailed') })
       return (
         <Tooltip content={retryLabel}>
+          <GlassButton asChild size="sm">
           <button
             type="button"
             className={clsx(styles.image, styles.imageThumb, styles.retryImage)}
@@ -108,6 +110,7 @@ export const MessageFile = ({
             </div>
             {reason}
           </button>
+          </GlassButton>
         </Tooltip>
       )
     }

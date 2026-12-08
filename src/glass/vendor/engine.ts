@@ -1,4 +1,3 @@
-// oxlint-disable
 // Liquid Glass engine — one shared WebGL2 context that draws every glass surface on the
 // page and copies each result into the surface's own 2D <canvas>, so a page full of
 // glass never hits the browser's WebGL context limit.

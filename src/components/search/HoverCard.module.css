@@ -1,11 +1,15 @@
 .card {
   position: fixed;
   z-index: 950;
+  max-width: min(355px, calc(100vw - 16px));
+}
+
+.surface {
   box-sizing: border-box;
-  max-width: 355px;
-  padding: 16px;
-  border-radius: 12px;
-  border: 1px solid var(--dsw-alias-border-inverted);
-  background: var(--dsw-specific-menu);
-  box-shadow: var(--dsw-shadow-lv3);
+  padding: 8px;
+  border-radius: 16px;
+
+  > a {
+    padding: 8px;
+  }
 }

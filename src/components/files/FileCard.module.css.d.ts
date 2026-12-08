@@ -1,6 +1,5 @@
 declare const styles: {
   readonly "card": string;
-  readonly "remove": string;
   readonly "clickable": string;
   readonly "editable": string;
   readonly "failed": string;
@@ -11,7 +10,8 @@ declare const styles: {
   readonly "content": string;
   readonly "caption": string;
   readonly "subCaption": string;
-  readonly "invalidRemove": string;
+  readonly "open": string;
+  readonly "remove": string;
 };
 export = styles;
 

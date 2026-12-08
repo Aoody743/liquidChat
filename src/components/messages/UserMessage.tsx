@@ -17,7 +17,7 @@ import {
 import { MessageFile } from './MessageFile.js'
 import { CopyButton } from './CopyButton.js'
 import styles from './UserMessage.module.css'
-import { ReferenceSurface } from '../../glass/ReferenceSurface.js'
+import { ClearGlassSurface } from '../../glass/ClearGlassSurface.js'
 
 export const UserMessage = memo(function UserMessage({
   sessionId,
@@ -81,7 +81,7 @@ export const UserMessage = memo(function UserMessage({
         </div>
       ) : null}
       {editing ? (
-        <div className={styles.editor} data-glass="input" data-glass-radius="22">
+        <ClearGlassSurface className={styles.editor}>
           <textarea
             ref={textareaRef}
             className={styles.textarea}
@@ -111,14 +111,13 @@ export const UserMessage = memo(function UserMessage({
               {t('send')}
             </Button>
           </div>
-        </div>
+        </ClearGlassSurface>
       ) : (
         <>
           {message.content ? (
-            <div className={styles.bubble} data-glass="bubble" data-glass-radius="22" data-glass-host="" data-glass-kind="panel">
-              <ReferenceSurface kind="panel" staticGlass />
+            <ClearGlassSurface className={styles.bubble}>
               {message.content}
-            </div>
+            </ClearGlassSurface>
           ) : null}
           <div className={styles.bottom}>
             <div className={clsx(styles.actions, isLast && styles.alwaysShow)}>

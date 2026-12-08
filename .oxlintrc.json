@@ -1,6 +1,7 @@
 {
   "$schema": "./node_modules/oxlint/configuration_schema.json",
   "plugins": ["typescript", "import", "react"],
+  "ignorePatterns": ["src/glass/vendor/**"],
   "categories": {
     "correctness": "off"
   },

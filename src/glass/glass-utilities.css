@@ -1,0 +1,15 @@
+@layer theme, utilities;
+@import 'tailwindcss/theme.css' layer(theme);
+@import 'tailwindcss/utilities.css' layer(utilities) source(none);
+@source './vendor';
+@source '../components';
+@source '../app';
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer theme {
+  :where([data-glass-host] button, button[data-glass-host]) {
+    border-width: 0;
+    border-style: solid;
+    background-color: transparent;
+  }
+}

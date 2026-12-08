@@ -1,5 +1,4 @@
 'use client'
-// oxlint-disable
 
 // GlassLayer — turns any positioned element (a button, a link, a pill) into liquid glass.
 // Put it as the FIRST child of the host and mark the host with `data-glass-host`:
@@ -41,7 +40,7 @@
 
 import { isValidElement, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type ReactNode } from 'react'
 
-import { drawAround, drawDom } from './dom-snapshot.js'
+import { drawAround, drawDom } from './dom-snapshot'
 import {
   BUD,
   DESIGN_HEIGHT,
@@ -63,7 +62,7 @@ import {
   type GlassView,
   type Rgb,
   type Spring,
-} from './engine.js'
+} from './engine'
 
 export type GlassMaterial = 'clear' | 'tinted'
 export type GlassDroplet = 'none' | 'apart' | 'merged'
@@ -108,6 +107,8 @@ export type GlassOptics = {
   bendMode?: 'edge' | 'radial' | 'bezel'
   /** × how far in from the rim the bend reaches (default 1). */
   bendDepth?: number
+  /** Maximum width of the bezel in px; keeps thick glass from widening on large panels. */
+  bezelWidth?: number
   /** How sharply the bend falls off from the rim inwards, an exponent (default 1.6; higher = tighter to the rim). */
   bendCurve?: number
   /** Colour split at the rim (default 0.12). */
@@ -283,7 +284,7 @@ const GROW = 24
  */
 const GROW_WIDE = 128
 
-/** The CSS the glass relies on. The app mounts this once because React 18 does not dedupe styles. */
+/** The CSS the glass relies on. Rendered once per page by <GlassStyles /> (React 19 dedupes it). */
 export const GLASS_CSS = `
 ${TEMPO_CSS}
 /* Layered, so a utility class on the host (absolute, fixed) still wins over relative. */
@@ -493,9 +494,30 @@ export function followGlass(root: Element) {
   })
 }
 
-/** Styles are mounted once by the app's GlassLayer wrapper for React 18. */
+/** Injects GLASS_CSS once (React 19 hoists and dedupes `<style href precedence>`). */
 export function GlassStyles() {
-  return null
+  return (
+    <style href="liquid-glass" precedence="default">
+      {GLASS_CSS}
+    </style>
+  )
+}
+
+type WorkspaceMaterial = 'panel' | 'control' | 'overlay'
+
+// liquidChat opt-in material, shared by the WebGL and CSS renderers.
+export function readWorkspaceGlass(style: CSSStyleDeclaration, material: WorkspaceMaterial) {
+  const tintColor = style.getPropertyValue('--workspace-glass-tint').trim()
+  const opacity = parseFloat(style.getPropertyValue(`--workspace-glass-${material}-opacity`))
+  if (!tintColor || !Number.isFinite(opacity)) return undefined
+  const blur = parseFloat(style.getPropertyValue(material === 'panel' ? '--workspace-glass-blur' : `--workspace-glass-${material}-blur`))
+  const refraction = parseFloat(style.getPropertyValue('--workspace-glass-refraction'))
+  return {
+    tintColor,
+    opacity: clamp(opacity),
+    blur: Number.isFinite(blur) ? Math.max(0, blur) : 0,
+    refraction: Number.isFinite(refraction) ? Math.max(0, refraction) : 1,
+  }
 }
 
 export function GlassLayer({
@@ -551,11 +573,19 @@ export function GlassLayer({
   useEffect(() => {
     const canvas = canvasRef.current
     const host = canvas?.parentElement
+    if (!canvas || !host) return
+    const clear = material === 'clear'
+    const role = host.dataset.glassMaterial
+    const workspaceMaterial = !clear || role === 'preview'
+      ? undefined
+      : role === 'overlay' ? 'overlay' : host.hasAttribute('data-glass-card') ? 'panel' : 'control'
+    if (workspaceMaterial) host.dataset.workspaceGlass = workspaceMaterial
     const ctx = canvas?.getContext('2d')
     const engine = disabled ? null : getGlassEngine()
-    if (!canvas || !host || !ctx || !engine) return
+    if (!ctx || !engine) return () => { delete host.dataset.workspaceGlass }
 
-    const clear = material === 'clear'
+    let workspaceGlass: ReturnType<typeof readWorkspaceGlass>
+    let backdropRevision = ''
     let w = 0
     let h = 0
     let hasDroplet = false
@@ -746,6 +776,12 @@ export function GlassLayer({
           h = host.offsetHeight
           // The glass takes the host's corners (`rounded-lg`); round enough is a pill.
           const style = getComputedStyle(host)
+          workspaceGlass = workspaceMaterial ? readWorkspaceGlass(style, workspaceMaterial) : undefined
+          const revision = style.getPropertyValue('--workspace-glass-backdrop')
+          if (revision !== backdropRevision) {
+            page.stale = true
+            backdropRevision = revision
+          }
           const pxOf = (rounding: string) => (rounding.endsWith('%') ? (Math.min(w, h) * parseFloat(rounding)) / 100 : parseFloat(rounding) || 0)
           const px = pxOf(style.borderTopLeftRadius)
           corner = px >= Math.min(w, h) / 2 - 0.5 ? null : px
@@ -775,7 +811,7 @@ export function GlassLayer({
             const o = tuneRef.current.optics
             const luminance = 0.2126 * surface[0] + 0.7152 * surface[1] + 0.0722 * surface[2]
             // Yours first; on a dark page, the dark glass's own colour before plain black.
-            const custom = o?.tintColor || getComputedStyle(host).getPropertyValue('--glass-tint').trim() || (luminance > 0.5 ? '' : (o?.dark?.tintColor ?? ''))
+            const custom = workspaceGlass?.tintColor || o?.tintColor || style.getPropertyValue('--glass-tint').trim() || (luminance > 0.5 ? '' : (o?.dark?.tintColor ?? ''))
             const t = custom ? engine.resolveColor(custom) : null
             const tc: Rgb = t ? [t[0], t[1], t[2]] : luminance > 0.5 ? [1, 1, 1] : [0, 0, 0]
             // Light or dark glass: lets the host pick a readable text colour (data-[glass-tone=…]:).
@@ -867,8 +903,15 @@ export function GlassLayer({
         const below = ((swell ? 22 : 22 * 0.5) * Math.max(0, tuned?.shadowOffset ?? 1) * 1.6 + softly) / DESIGN_HEIGHT
         const beside = cast && (tuned?.shadowSoftness ?? 1) > 1 ? Math.ceil((sh * softly) / DESIGN_HEIGHT) + 8 : 0
         // A bezel (see GlassOptics.bendMode): its bevel's width and the pull at the very edge, in px.
-        const bevelWidth = tuned?.bendMode !== 'bezel' ? 0 : tuned.bendDepth === undefined ? Math.min(0.3 * Math.min(w, h), 36) : (clamp(tuned.bendDepth) * Math.min(w, h)) / 2
-        const bezel = bevelWidth > 0 ? { depth: bevelWidth, bend: (tuned?.refraction ?? 2) * 0.5 * bevelWidth, zoom: tuned?.zoom, split: 0.2 * Math.max(0, tuned?.dispersion ?? 0.6), shine: tuned?.rimShine } : undefined
+        const shortSide = Math.min(w, h)
+        const bevelWidth = tuned?.bendMode === 'bezel'
+          ? Math.min(
+              tuned.bendDepth === undefined ? Math.min(0.3 * shortSide, 36) : clamp(tuned.bendDepth) * shortSide / 2,
+              tuned.bezelWidth ?? Infinity,
+            )
+          : 0
+        const refraction = workspaceGlass?.refraction ?? 1
+        const bezel = bevelWidth > 0 ? { depth: bevelWidth, bend: (tuned?.refraction ?? 2) * refraction * 0.5 * bevelWidth, zoom: tuned?.zoom, split: 0.2 * Math.max(0, tuned?.dispersion ?? 0.6) * refraction, shine: tuned?.rimShine } : undefined
         // (One that bends the other way reads the page past its own edge: room for that.)
         const outward = bezel && bezel.bend < 0 ? Math.ceil(-bezel.bend) + 2 : 0
         const padX = Math.max(8, Math.ceil(reach * (1 + most) - w / 2 + 2), melt, swing, beside, outward)
@@ -1142,15 +1185,15 @@ export function GlassLayer({
                   if (kept && shifted) movedAt = now
                   return again || recoloured || shifted
                 },
-                refract: lerp(44, 37, pc) * Math.max(0, o?.refraction ?? 1),
+                refract: lerp(44, 37, pc) * Math.max(0, o?.refraction ?? 1) * refraction,
                 magnify: Math.max(0, o?.magnify ?? 0),
-                dispersion: Math.max(0, o?.dispersion ?? 0.12),
+                dispersion: Math.max(0, o?.dispersion ?? 0.12) * refraction,
                 blurCenter: Math.max(0, o?.clearBlur ?? 0.35),
                 blurEdge: Math.max(0, o?.clearBlurEdge ?? 2.2),
-                frost: clamp(darkGlass ? (o?.dark?.tint ?? tint) : tint),
-                blur,
+                frost: workspaceGlass?.opacity ?? clamp(darkGlass ? (o?.dark?.tint ?? tint) : tint),
+                blur: workspaceGlass?.blur ?? blur,
                 blurMix: o?.frostMix,
-                radial: o?.bendMode === 'radial' ? 0.065 * Math.max(0, o?.refraction ?? 1) : undefined,
+                radial: o?.bendMode === 'radial' ? 0.065 * Math.max(0, o?.refraction ?? 1) * refraction : undefined,
                 bezel,
               }
             : undefined,
@@ -1284,6 +1327,7 @@ export function GlassLayer({
       target.removeEventListener('pointerleave', onLeave)
       delete host.dataset.glassReady
       delete host.dataset.glassTone
+      delete host.dataset.workspaceGlass
       host.style.removeProperty('--glass-bend')
       for (const b of buds) for (const name of ['--glass-drop-x', '--glass-drop-size', '--glass-drop-out']) b.el.style.removeProperty(name)
       canvas.style.scale = ''

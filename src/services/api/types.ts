@@ -172,11 +172,14 @@ export type DeepseekReadUrlTool = {
   name: 'deepseek_read_url'
 }
 
+export type ReasoningEffort = 'low' | 'high' | 'max'
+
 export type CreateMessageRequest = {
   model: ChatModel
   system: string
   messages: MessageParam[]
   thinking: { type: 'enabled' | 'disabled' }
+  output_config?: { effort: ReasoningEffort }
   tools: (DeepseekWebSearchTool | DeepseekReadUrlTool)[]
   safety_check: { level: 'high' }
   title?: { enabled: boolean }

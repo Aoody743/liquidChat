@@ -1,5 +1,4 @@
 'use client'
-// oxlint-disable
 
 // GlassLens — the sliding glass lens of a segmented control / tab bar. Bring your own
 // options (Radix Tabs, a radiogroup, anything) and put the lens first in the container:
@@ -33,9 +32,9 @@
 
 import { useEffect, useRef } from 'react'
 
-import { drawAround } from './dom-snapshot.js'
-import { GlassStyles } from './glass-layer.js'
-import { SPRINGS, clamp, getGlassEngine, lerp, stepSpring, surfaceColorOf, type GlassView, type Rgb, type Spring } from './engine.js'
+import { drawAround } from './dom-snapshot'
+import { GlassStyles } from './glass-layer'
+import { SPRINGS, clamp, getGlassEngine, lerp, stepSpring, surfaceColorOf, type GlassView, type Rgb, type Spring } from './engine'
 
 /** One option is designed 80 units tall; the optics are scaled to the slider's 120-unit lens. */
 const OPTION_UNITS = 80

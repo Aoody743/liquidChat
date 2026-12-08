@@ -7,6 +7,10 @@
   align-items: center;
   height: 34px;
   margin-bottom: 2px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
   color: var(--dsw-alias-label-secondary);
   cursor: pointer;
   user-select: none;
@@ -147,6 +151,10 @@
 
   &.clickable {
     width: fit-content;
+    padding: 0;
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
     cursor: pointer;
   }
 
@@ -166,7 +174,7 @@
   }
 
   &.clickable::before {
-    background-color: var(--dsw-alias-interactive-bg-hover);
+    background-color: color-mix(in srgb, currentColor 8%, transparent);
   }
 
   &.clickable:hover::before {
@@ -174,13 +182,13 @@
   }
 
   &.active::before {
-    background-color: var(--dsw-alias-interactive-bg-active);
+    background-color: color-mix(in srgb, currentColor 13%, transparent);
     opacity: 1;
   }
 
   &.clickable:hover,
   &.active {
-    --search-row-site-logo-color: var(--dsw-alias-interactive-bg-hover);
+    --search-row-site-logo-color: color-mix(in srgb, currentColor 12%, transparent);
   }
 }
 
@@ -286,12 +294,20 @@
   height: 20px;
   margin-right: 4px;
   padding: 0 5px;
+  border: 0;
   border-radius: 6px;
   font: var(--dsw-font-xs-13);
   line-height: 20px;
   color: var(--dsw-alias-label-secondary);
   background: var(--dsw-alias-markdown-tag);
   cursor: pointer;
+}
+
+.title:focus-visible,
+.row.clickable:focus-visible,
+button.chip:focus-visible {
+  outline: 2px solid var(--dsw-alias-brand-primary);
+  outline-offset: 2px;
 }
 
 .chipFailed {

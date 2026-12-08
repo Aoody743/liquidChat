@@ -11,6 +11,8 @@ import { showToast } from '../base/toastState.js'
 import { copyText } from '../../utils/clipboard.js'
 import { MermaidDiagram } from './MermaidDiagram.js'
 import styles from './CodeBlock.module.css'
+import { GlassTabs } from '../../glass/vendor/glass-tabs.js'
+import { GlassButton } from '../../glass/vendor/glass-button.js'
 
 /** 代码块标题栏：左侧语言名，右侧复制 */
 const CodeInfoRow = ({
@@ -29,30 +31,24 @@ const CodeInfoRow = ({
   return (
     <div className={styles.container}>
       {onToggleDiagram ? (
-        <div className="md-code-block-switch" aria-label={t('mermaidSwitchLabel')}>
-          <button
-            type="button"
-            className={styles.button}
-            aria-pressed={showDiagram}
-            onClick={() => !showDiagram && onToggleDiagram()}
-          >
-            {t('mermaidDiagram')}
-          </button>
-          <button
-            type="button"
-            className={styles.button}
-            aria-pressed={!showDiagram}
-            onClick={() => showDiagram && onToggleDiagram()}
-          >
-            {t('mermaidCode')}
-          </button>
-        </div>
+        <GlassTabs
+          size="sm"
+          aria-label={t('mermaidSwitchLabel')}
+          options={[
+            { value: 'diagram', label: t('mermaidDiagram') },
+            { value: 'code', label: t('mermaidCode') },
+          ]}
+          value={showDiagram ? 'diagram' : 'code'}
+          onValueChange={() => onToggleDiagram()}
+        />
       ) : (
         <span className={styles.name}>{infostring}</span>
       )}
-      <button
+      <GlassButton
         type="button"
-        className={styles.button}
+        size="sm"
+        iconPosition="start"
+        icon={copied ? <IconCheckOutline16 /> : <IconCopyOutline16 />}
         onClick={async () => {
           if (!(await copyText(code))) {
             showToast({ key: 'copyFailed' })
@@ -62,9 +58,8 @@ const CodeInfoRow = ({
           setTimeout(() => setCopied(false), 1500)
         }}
       >
-        {copied ? <IconCheckOutline16 /> : <IconCopyOutline16 />}
-        <span>{t(copied ? 'copied' : 'copy')}</span>
-      </button>
+        {t(copied ? 'copied' : 'copy')}
+      </GlassButton>
     </div>
   )
 }

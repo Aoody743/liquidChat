@@ -4,6 +4,7 @@ import { useTranslate } from '../../i18n/index.js'
 import { useUploads, type UploadTask } from '../../services/attachments.js'
 import type { DraftAttachment } from '../../services/chat/drafts.js'
 import { IconCloseFill14, IconRefreshOutline16 } from '../base/icons.js'
+import { GlassButton } from '../../glass/vendor/glass-button.js'
 import { Tooltip } from '../base/Tooltip.js'
 import { FileCard } from '../files/FileCard.js'
 import { useFileView } from '../files/useFileView.js'
@@ -69,10 +70,12 @@ const AttachmentItem = ({
       {status === 'uploading' ? <div className={styles.uploading} /> : null}
       {failed && retry ? (
         <Tooltip content={retryLabel}>
-          <button type="button" className={styles.failed} aria-label={retryLabel} onClick={retry}>
-            <IconRefreshOutline16 />
-            {showReason ? <span className={styles.failedReason}>{error}</span> : null}
-          </button>
+          <GlassButton asChild size="sm">
+            <button type="button" className={styles.failed} aria-label={retryLabel} onClick={retry}>
+              <IconRefreshOutline16 />
+              {showReason ? <span className={styles.failedReason}>{error}</span> : null}
+            </button>
+          </GlassButton>
         </Tooltip>
       ) : null}
       {failed && !retry ? (
@@ -80,14 +83,16 @@ const AttachmentItem = ({
           {showReason ? <span className={styles.failedReason}>{error}</span> : null}
         </div>
       ) : null}
-      <button
+      <GlassButton asChild size="sm">
+        <button
         type="button"
         className={clsx(styles.remove, failed && !retry && styles.invalidRemove)}
         aria-label={t('delete')}
         onClick={onRemove}
       >
         <IconCloseFill14 />
-      </button>
+        </button>
+      </GlassButton>
     </div>
   ) : (
     <FileCard

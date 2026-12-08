@@ -1,3 +1,4 @@
+import { Dialog, DialogBackdrop, DialogContent } from '@ui-sdk/react/dialog'
 import clsx from 'clsx'
 import { useEffect, useMemo, useState } from 'react'
 import { useTranslate } from '../../i18n/index.js'
@@ -13,9 +14,9 @@ import { showToast } from '../base/toastState.js'
 import { closeMobileSider, useMobileSider } from './mobileSiderState.js'
 import { SessionItem } from './SessionItem.js'
 import styles from './Sider.module.css'
-import { ReferenceSurface } from '../../glass/ReferenceSurface.js'
+import { GlassButton } from '../../glass/vendor/glass-button.js'
+import { ClearGlassSurface } from '../../glass/ClearGlassSurface.js'
 
-/** 展开的侧边栏：名称与收起按钮、开启新对话、按时间分组的会话列表、底部设置；移动端放在抽屉里，收起按钮关闭抽屉 */
 export const Sider = ({ mobile = false }: { mobile?: boolean }) => {
   const t = useTranslate()
   const sessions = useChatStore((state) => state.sessions)
@@ -50,41 +51,37 @@ export const Sider = ({ mobile = false }: { mobile?: boolean }) => {
   }, [])
 
   return (
-    <div className={clsx(styles.sider, mobile && styles.mobile)} data-glass="sidebar" data-glass-radius="28" data-glass-host="" data-glass-kind="panel" data-floating-sider="">
-      <ReferenceSurface kind="panel" staticGlass />
+    <ClearGlassSurface
+      className={clsx(styles.sider, mobile && styles.mobile)}
+      role="complementary"
+      aria-label={t('appName')}
+    >
       <div className={styles.top}>
-        <div className={styles.appName} data-glass-text="">{t('appName')}</div>
+        <div className={styles.appName}>{t('appName')}</div>
         <IconButton
-          size="m"
           icon={<IconPanelLeftOutline16 />}
           tooltip={t('collapseSiderbarButton')}
           tooltipPlacement="bottom"
           onClick={() => (mobile ? closeMobileSider() : setSiderCollapsed(true))}
         />
       </div>
-      <button
+      <GlassButton
         type="button"
+        icon={<NewChatIcon />}
+        iconPosition="start"
         className={styles.newChat}
-        data-glass="pill"
-        data-glass-radius="20"
-        data-glass-host=""
-        data-glass-kind="button"
         onClick={() => {
           newChat()
           closeMobileSider()
         }}
       >
-        <ReferenceSurface />
-        <span className={styles.newChatIcon}>
-          <NewChatIcon />
-        </span>
         {t('newChat')}
-      </button>
+      </GlassButton>
       <div className={styles.listWrap}>
         <div className={styles.list}>
           {groups.map((group) => (
             <div key={group.key} className={styles.section}>
-              <div className={styles.sectionHeader} data-glass-sticky="">
+              <div className={styles.sectionHeader}>
                 {group.label}
               </div>
               {group.sessions.map((session) => (
@@ -136,22 +133,39 @@ export const Sider = ({ mobile = false }: { mobile?: boolean }) => {
           {t('deleteSessionWithFilesDescription')}
         </Modal>
       ) : null}
-    </div>
+    </ClearGlassSurface>
   )
 }
 
 /** 移动端抽屉：浮在页面上方，点空白区域关闭。 */
 export const MobileSider = () => {
+  const t = useTranslate()
   const open = useMobileSider((state) => state.open)
-  if (!open) {
-    return null
-  }
+  const [container, setContainer] = useState<HTMLDivElement | null>(null)
   return (
-    <>
-      <div className={styles.drawerMask} onClick={closeMobileSider} />
-      <div className={styles.drawer}>
-        <Sider mobile />
-      </div>
-    </>
+    <div ref={setContainer} className={styles.drawerStage}>
+      {container ? (
+        <Dialog
+          container={container}
+          modal
+          open={open}
+          onOpenChange={(nextOpen) => {
+            if (!nextOpen) {
+              closeMobileSider()
+            }
+          }}
+        >
+          <DialogBackdrop className={styles.drawerMask} data-glass-skip="" />
+          <DialogContent
+            inline
+            className={styles.drawer}
+            aria-label={t('appName')}
+            finalFocus={`button[aria-label="${CSS.escape(t('expandSiderbarButton'))}"]`}
+          >
+            <Sider mobile />
+          </DialogContent>
+        </Dialog>
+      ) : null}
+    </div>
   )
 }

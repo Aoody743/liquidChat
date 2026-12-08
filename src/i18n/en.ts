@@ -15,6 +15,11 @@ export const en = {
   sessionDeleteFailed: 'Unable to delete this chat. Please try again.',
   settings: 'Settings',
   appName: 'liquidChat',
+  reasoningEffort: 'Reasoning effort',
+  effortOff: 'Off',
+  effortLow: 'Low',
+  effortHigh: 'High',
+  effortMax: 'Max',
   deleteSessionModalContentTitle: 'Delete chat?',
   deleteSessionWithFilesDescription:
     'This chat and its uploaded files will be permanently deleted and cannot be recovered. Delete this chat?',

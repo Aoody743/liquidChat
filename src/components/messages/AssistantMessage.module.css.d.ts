@@ -10,7 +10,6 @@ declare const styles: {
   readonly "alwaysShow": string;
   readonly "continueButton": string;
   readonly "summary": string;
-  readonly "summaryActive": string;
 };
 export = styles;
 

@@ -1,5 +1,6 @@
 declare const styles: {
   readonly "image": string;
+  readonly "reason": string;
   readonly "imageThumb": string;
   readonly "failedIcon": string;
   readonly "retryImage": string;

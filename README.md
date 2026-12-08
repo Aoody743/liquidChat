@@ -40,7 +40,7 @@ API key and settings live in `localStorage`. Conversations and attachments live 
 
 ## Liquid glass
 
-A pinned copy of the upstream WebGL2 engine draws separate glass surfaces for buttons, the composer, the floating sidebar, message bubbles, and dialogs. Its DOM snapshotter paints the page behind each surface—including text and inline SVG icons—so those details bend through the lens. Buttons swell and pull toward the pointer; segmented settings controls use the upstream sliding glass lens.
+Liquid Glass UI supplies the buttons, segmented controls, dropdowns, API key field, and dialogs. Its WebGL2 engine captures the page behind each surface so those details bend through the lens. The floating sidebar and multiline composer share a frosted finish over the same wallpaper.
 
 The Appearance panel exposes three controls: **refraction**, **blur**, and **transparency**. Choose a blank, gradient, or local image background to make the refraction easier to see. When WebGL2 is unavailable, the surfaces fall back to CSS `backdrop-filter`.
 

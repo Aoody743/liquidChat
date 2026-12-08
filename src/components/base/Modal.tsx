@@ -1,16 +1,16 @@
 import clsx from 'clsx'
-import { useEffect, useId, useRef, type ReactNode } from 'react'
-import { createPortal } from 'react-dom'
+import type { ReactNode } from 'react'
 import { useTranslate } from '../../i18n/index.js'
+import { workspaceGlass } from '../../glass/workspaceGlass.js'
+import { GlassButton } from '../../glass/vendor/glass-button.js'
+import {
+  GlassDialog,
+  GlassDialogContent,
+  GlassDialogTitle,
+} from '../../glass/vendor/glass-dialog.js'
 import { IconCloseOutline16 } from './icons.js'
-import { IconButton } from './IconButton.js'
 import styles from './Modal.module.css'
-import { ReferenceSurface } from '../../glass/ReferenceSurface.js'
 
-/** 当前打开的弹窗，后打开的在末尾；叠放时 Esc 只关闭最上层 */
-const openModals: object[] = []
-
-/** 遮罩 + 居中卡片，Esc / 点遮罩关闭 */
 export const Modal = ({
   title,
   children,
@@ -23,61 +23,25 @@ export const Modal = ({
   title: ReactNode
   children?: ReactNode
   footer?: ReactNode
-  /** 标题栏右侧显示关闭按钮 */
   closable?: boolean
   className?: string
-  /** 内容区的 class */
   mainClassName?: string
   onClose: () => void
 }) => {
   const t = useTranslate()
-  const titleId = useId()
-  const onCloseRef = useRef(onClose)
-  onCloseRef.current = onClose
-  useEffect(() => {
-    const token = {}
-    openModals.push(token)
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape' && openModals.at(-1) === token) {
-        onCloseRef.current()
-      }
-    }
-    document.addEventListener('keydown', onKeyDown)
-    return () => {
-      openModals.splice(openModals.indexOf(token), 1)
-      document.removeEventListener('keydown', onKeyDown)
-    }
-  }, [])
-
-  return createPortal(
-    <>
-      <div
-        className={styles.overlay}
-        data-glass-overlay=""
-        onMouseDown={(event) => event.target === event.currentTarget && onClose()}
-      />
-      <div className={styles.stage}>
-      <div
-        className={clsx(styles.content, className)}
-        data-glass="modal"
-        data-glass-radius="30"
-        data-glass-host=""
-        data-glass-kind="dialog"
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby={titleId}
+  return (
+    <GlassDialog open onOpenChange={(open) => { if (!open) { onClose() } }}>
+      <GlassDialogContent
+        className={clsx(styles.pane, 'rounded-[20px]', className)}
+        data-glass-material="overlay"
+        optics={workspaceGlass.optics}
       >
-        <ReferenceSurface kind="dialog" />
         <div className={styles.header} data-modal-header="">
-          <div id={titleId} className={styles.title} data-glass-text="">
-            {title}
-          </div>
+          <GlassDialogTitle>{title}</GlassDialogTitle>
           {closable ? (
-            <IconButton
-              className={styles.close}
-              data-glass="control"
-              data-glass-radius="18"
-              tone="primary"
+            <GlassButton
+              size="sm"
+              className="w-8 !px-0"
               icon={<IconCloseOutline16 />}
               aria-label={t('close')}
               onClick={onClose}
@@ -86,9 +50,7 @@ export const Modal = ({
         </div>
         {children ? <div className={clsx(styles.main, mainClassName)}>{children}</div> : null}
         {footer ? <div className={styles.footer}>{footer}</div> : null}
-      </div>
-      </div>
-    </>,
-    document.body
+      </GlassDialogContent>
+    </GlassDialog>
   )
 }

@@ -22,7 +22,7 @@ import { showToast } from '../components/base/toastState.js'
 import { onUploadNotice } from '../services/attachments.js'
 import { Button } from '../components/base/Button.js'
 import { GlassLayer } from '../glass/GlassLayer.js'
-import { ReferenceSurface } from '../glass/ReferenceSurface.js'
+import { GlassButton } from '../glass/vendor/glass-button.js'
 import { stopReadAloud } from '../services/speech/readAloud.js'
 import { CollapsedSider } from '../components/sider/CollapsedSider.js'
 import { closeMobileSider } from '../components/sider/mobileSiderState.js'
@@ -77,23 +77,17 @@ export const App = () => {
   return (
     <>
       <GlassLayer />
-      <div ref={frameRef} className={styles.frame} data-app-frame="" data-glass-clear="">
+      <div ref={frameRef} className={styles.frame} data-app-frame="">
         {isMobile ? <MobileSider /> : siderCollapsed ? null : <Sider />}
         <main className={styles.main}>
-          <button
+          {!isMobile ? <GlassButton
             type="button"
-            className="glass-app-settings"
+            className={styles.settings}
+            icon={<IconSettingsOutline16 />}
+            title={t('settings')}
             aria-label={t('settings')}
-            data-glass="control"
-            data-glass-radius="999"
-            data-glass-host=""
-            data-glass-kind="button"
             onClick={() => openSettings('appearance')}
-          >
-            <ReferenceSurface />
-            <IconSettingsOutline16 />
-            <span data-glass-text="">{t('settings')}</span>
-          </button>
+          /> : null}
           {saveError ? (
             <div className={styles.saveError} role="alert">
               <span>{t('sessionSaveFailed')}</span>

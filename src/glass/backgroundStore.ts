@@ -75,20 +75,37 @@ export const useBackgroundImageUrl = (): string | null =>
 
 /** Shrink a user wallpaper so it fits in localStorage and uploads quickly. */
 export const readBackgroundFile = async (file: File): Promise<string> => {
-  const bitmap = await createImageBitmap(file)
-  const maxEdge = 1600
-  const scale = Math.min(1, maxEdge / Math.max(bitmap.width, bitmap.height))
-  const width = Math.max(1, Math.round(bitmap.width * scale))
-  const height = Math.max(1, Math.round(bitmap.height * scale))
-  const canvas = document.createElement('canvas')
-  canvas.width = width
-  canvas.height = height
-  const context = canvas.getContext('2d')
-  if (!context) {
-    bitmap.close()
-    throw new Error('2d context unavailable')
+  const bitmap = typeof createImageBitmap === 'function'
+    ? await createImageBitmap(file).catch(() => null)
+    : null
+  const url = bitmap ? null : URL.createObjectURL(file)
+  try {
+    let image: HTMLImageElement | undefined
+    if (url) {
+      image = new Image()
+      image.src = url
+      await image.decode()
+    }
+    const source = bitmap ?? image
+    const sourceWidth = bitmap?.width ?? image?.naturalWidth
+    const sourceHeight = bitmap?.height ?? image?.naturalHeight
+    if (!source || !sourceWidth || !sourceHeight) {
+      throw new Error('Image could not be decoded')
+    }
+    const scale = Math.min(1, 1600 / Math.max(sourceWidth, sourceHeight))
+    const canvas = document.createElement('canvas')
+    canvas.width = Math.max(1, Math.round(sourceWidth * scale))
+    canvas.height = Math.max(1, Math.round(sourceHeight * scale))
+    const context = canvas.getContext('2d')
+    if (!context) {
+      throw new Error('2d context unavailable')
+    }
+    context.drawImage(source, 0, 0, canvas.width, canvas.height)
+    return canvas.toDataURL('image/jpeg', 0.82)
+  } finally {
+    bitmap?.close()
+    if (url) {
+      URL.revokeObjectURL(url)
+    }
   }
-  context.drawImage(bitmap, 0, 0, width, height)
-  bitmap.close()
-  return canvas.toDataURL('image/jpeg', 0.82)
 }

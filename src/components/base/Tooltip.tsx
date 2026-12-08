@@ -58,8 +58,6 @@ export const Tooltip = ({
               ref={floatingRef}
               role="tooltip"
               className={styles.tooltip}
-              data-glass="pill"
-              data-glass-radius="10"
               style={position ?? { top: 0, left: 0, visibility: 'hidden' }}
             >
               {content}

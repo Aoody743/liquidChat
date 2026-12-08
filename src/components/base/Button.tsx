@@ -1,7 +1,8 @@
 import clsx from 'clsx'
 import type { ButtonHTMLAttributes } from 'react'
-import { ReferenceSurface } from '../../glass/ReferenceSurface.js'
-import styles from './Button.module.css'
+import { GlassButton } from '../../glass/vendor/glass-button.js'
+
+const sizes = { s: 'sm', m: 'md', l: 'lg' } as const
 
 export const Button = ({
   variant = 'primary',
@@ -15,17 +16,18 @@ export const Button = ({
   size?: 'l' | 'm' | 's'
   block?: boolean
 } & ButtonHTMLAttributes<HTMLButtonElement>) => (
-  <button
-    type="button"
-    className={clsx(styles.button, styles[variant], styles[size], block && styles.block, className)}
-    data-glass="control"
-    data-glass-radius="999"
-    data-glass-tone={variant}
-    data-glass-host=""
-    data-glass-kind="button"
-    {...props}
+  <GlassButton
+    asChild
+    size={sizes[size]}
+    material={variant === 'primary' || variant === 'danger' ? 'tinted' : 'clear'}
+    className={clsx(
+      variant === 'primary' && 'workspace-primary',
+      variant === 'danger' && 'workspace-danger',
+      variant === 'dangerOutlined' && 'workspace-danger-text',
+      block && 'w-full',
+      className
+    )}
   >
-    <ReferenceSurface />
-    {children}
-  </button>
+    <button type="button" {...props}>{children}</button>
+  </GlassButton>
 )

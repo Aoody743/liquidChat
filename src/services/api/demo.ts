@@ -13,10 +13,10 @@ export async function* streamDemoReply(
   const glass = /glass|玻璃|设置|settings|折射/i.test(text)
   const reply = chinese
     ? glass
-      ? '试着把鼠标慢慢移到输入框或按钮边缘。玻璃光标会拉出一条亮边，然后和控件融在一起。\n\n打开 **设置 → 外观**，可以边移动鼠标，边调折射、模糊和通透度。'
+      ? '把鼠标移到按钮边缘，看看玻璃如何随光标变化。\n\n在 **设置 → 外观** 可以调整背景，并在预览里查看折射、模糊和通透度。'
       : '这是一条本地演示回复。你已经开启了一段对话，可以继续发消息、切换会话，或打开设置试试玻璃效果。'
     : glass
-      ? 'Move your cursor slowly toward the composer or a button. The glass droplet stretches at the edge and merges with the control.\n\nOpen **Settings → Appearance** to try changing refraction, blur, and transparency as you move.'
+      ? 'Move your pointer toward the edge of a button to see the glass respond.\n\nOpen **Settings → Appearance** to change the background and preview refraction, blur, and transparency.'
       : 'This is a local demo reply. You can send another message, switch conversations, or open Settings to try the glass effects.'
 
   signal.throwIfAborted()

@@ -5,6 +5,7 @@ import { ensureKatex } from './services/markdown/katex.js'
 import './app/theme.css'
 import './app/global.css'
 import './glass/glass.css'
+import './glass/glass-utilities.css'
 
 ensureKatex()
 setupTheme()

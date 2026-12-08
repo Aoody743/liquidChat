@@ -5,6 +5,8 @@ import { useIsMobile } from '../../app/viewport.js'
 import { IconButton } from '../base/IconButton.js'
 import { useApiKeyForm } from './useApiKeyForm.js'
 import { useTranslate } from '../../i18n/index.js'
+import { GlassInput } from '../../glass/vendor/glass-input.js'
+import { GlassButton } from '../../glass/vendor/glass-button.js'
 import styles from './Settings.module.css'
 
 /** API Key 的编辑状态：输入框与移动端底部的「确定」按钮共用 */
@@ -28,19 +30,22 @@ export const ApiKeyField = ({ editor }: { editor: ApiKeyEditor }) => {
       <div className={styles.apiKey}>
         <div className={styles.label}>{t('apiKeyStart')}</div>
         {apiKey && !editing ? (
-          <div className={styles.apiKeySaved} data-glass-well="">
+          <div className={styles.apiKeySaved}>
             <span className={styles.apiKeyMask}>{'*'.repeat(apiKey.length)}</span>
             <IconButton
-              tone="primary"
               icon={<IconEditOutline16 />}
               tooltip={t('apiKeyEdit')}
               onClick={() => setEditing(true)}
             />
           </div>
         ) : (
-          <div className={styles.apiKeyInput} data-glass-well="">
-            <input
+          <div className="flex items-center gap-2">
+            <GlassInput
               type="password"
+              className="min-w-0 flex-1"
+              aria-label={t('apiKeyStart')}
+              aria-invalid={Boolean(form.error)}
+              clearable={false}
               placeholder={t('apiKeyPlaceholder')}
               autoComplete="off"
               spellCheck={false}
@@ -63,16 +68,16 @@ export const ApiKeyField = ({ editor }: { editor: ApiKeyEditor }) => {
             {!isMobile && form.value.trim() ? (
               <>
                 <span className={styles.divider} />
-                <button
+                <GlassButton
                   type="button"
-                  className={styles.confirm}
+                  size="md"
                   disabled={form.verifying}
                   // 保持输入框焦点
                   onMouseDown={(event) => event.preventDefault()}
                   onClick={() => void form.submit()}
                 >
                   {form.verifying ? t('apiKeyVerifying') : t('confirm')}
-                </button>
+                </GlassButton>
               </>
             ) : null}
           </div>
@@ -87,14 +92,14 @@ export const ApiKeyField = ({ editor }: { editor: ApiKeyEditor }) => {
 export const ApiKeyConfirm = ({ editor: { showInput, form } }: { editor: ApiKeyEditor }) => {
   const t = useTranslate()
   return showInput && form.value.trim() ? (
-    <button
+    <GlassButton
       type="button"
-      className={styles.mobileConfirm}
+      className="w-full"
       disabled={form.verifying}
       onMouseDown={(event) => event.preventDefault()}
       onClick={() => void form.submit()}
     >
       {form.verifying ? t('apiKeyVerifying') : t('confirm')}
-    </button>
+    </GlassButton>
   ) : null
 }

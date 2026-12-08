@@ -2,12 +2,10 @@ import clsx from 'clsx'
 import { useRef, useState, type ReactNode } from 'react'
 import {
   IconDarkOutline16,
-  IconDataOutline16,
   IconDownloadOutline16,
   IconFollowsystemOutline16,
   IconLightOutline16,
   IconLoadingOutline16,
-  IconSettingsOutline16,
   IconUploadOutline14,
 } from '../base/icons.js'
 import {
@@ -33,7 +31,7 @@ import { Button } from '../base/Button.js'
 import { Modal } from '../base/Modal.js'
 import { Select } from '../base/Select.js'
 import { BackgroundControl } from '../../glass/BackgroundControl.js'
-import { GlassSegments } from '../../glass/GlassSegments.js'
+import { GlassTabs } from '../../glass/vendor/glass-tabs.js'
 import { showToast } from '../base/toastState.js'
 import { ApiKeyConfirm, ApiKeyField, useApiKeyEditor } from './ApiKeyField.js'
 import { closeSettings, useSettingsDialog, type SettingsSection } from './settingsDialogState.js'
@@ -49,14 +47,13 @@ export const SettingsDialog = () => {
   return open ? <SettingsContent historyImport={historyImport} /> : null
 }
 
-const sections: { value: SettingsSection; label: TranslationKey; icon: ReactNode }[] = [
-  { value: 'appearance', label: 'glassAppearanceTab', icon: <IconLightOutline16 /> },
+const sections: { value: SettingsSection; label: TranslationKey }[] = [
+  { value: 'appearance', label: 'glassAppearanceTab' },
   {
     value: 'general',
     label: 'settingDialogAsideGeneralOptionLabel',
-    icon: <IconSettingsOutline16 />,
   },
-  { value: 'data', label: 'settingDialogAsideDataOptionLabel', icon: <IconDataOutline16 /> },
+  { value: 'data', label: 'settingDialogAsideDataOptionLabel' },
 ]
 
 const SettingsContent = ({
@@ -79,7 +76,7 @@ const SettingsContent = ({
       <Modal
         title={t('settings')}
         closable
-        className={clsx(styles.dialog, 'glass-settings-sheet')}
+        className="glass-settings-sheet"
         mainClassName={clsx(styles.dialogMain, 'glass-settings-main')}
         onClose={() => {
           if (!historyDelete.busy) {
@@ -88,18 +85,18 @@ const SettingsContent = ({
           }
         }}
       >
-        <GlassSegments
-          kind="tab"
+        <GlassTabs
+          size="sm"
           value={section}
-          label={t('settings')}
+          aria-label={t('settings')}
           className="glass-settings-nav"
           options={sections.map((item) => ({
             value: item.value,
-            label: <>{item.icon}{t(item.label)}</>,
+            label: t(item.label),
           }))}
-          onChange={setSection}
+          onValueChange={setSection}
         />
-        <div role="tabpanel" className="glass-settings-content">
+        <div className="glass-settings-content">
           {section === 'appearance' ? (
             <>
               <BackgroundControl t={t} />
@@ -382,15 +379,16 @@ const ThemeSetting = () => {
   return (
     <div className={styles.theme}>
       {label}
-      <GlassSegments
+      <GlassTabs
         value={themePreference}
-        label={label}
-        className={clsx(styles.themeOptions, 'glass-settings-themes')}
+        aria-label={label}
+        size="sm"
         options={themeOptions.map((option) => ({
           value: option.value,
-          label: <>{option.icon}{t(option.label)}</>,
+          label: t(option.label),
+          icon: option.icon,
         }))}
-        onChange={setThemePreference}
+        onValueChange={setThemePreference}
       />
     </div>
   )

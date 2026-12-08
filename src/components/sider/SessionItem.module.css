@@ -1,86 +1,70 @@
 .item {
-  position: relative;
   display: flex;
   align-items: center;
-  box-sizing: border-box;
-  height: 40px;
-  padding: 9px 6px 9px 10px;
-  border-radius: 12px;
-  font-size: 14px;
-  line-height: 22px;
-  color: var(--dsw-alias-label-primary);
-  cursor: pointer;
+  min-width: 0;
+  height: 44px;
+  padding-inline-end: 5px;
+  border-radius: 8px;
+}
 
-  &.active {
-    background-color: var(--dsw-specific-sidebar-nav-item-active-accent);
-    color: var(--dsw-alias-brand-primary-invert);
-  }
+.item:hover,
+.item:focus-within {
+  background: color-mix(in srgb, currentColor 6%, transparent);
+}
 
-  @media (hover: hover) {
-    &:not(.active):hover {
-      background-color: var(--dsw-specific-sidebar-nav-item-hover);
-    }
-
-    &:hover,
-    &.active {
-      .action {
-        display: flex;
-      }
-    }
-  }
+.item.active {
+  background: var(--workspace-selection);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 10%, transparent);
 }
 
 .title {
+  display: flex;
   flex: 1;
+  align-items: center;
   min-width: 0;
+  height: 100%;
+  padding: 0 8px 0 10px;
+  border: 0;
+  border-radius: inherit;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 13px;
+  line-height: 16px;
+  text-align: start;
+  cursor: pointer;
+}
+
+.title span {
+  display: -webkit-box;
   overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-  line-height: 18px;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.title:focus-visible {
+  outline: 2px solid var(--dsw-alias-brand-primary);
+  outline-offset: -2px;
+}
+
+.active .title {
+  font-weight: 600;
 }
 
 .action {
-  display: none;
+  display: flex;
   flex-shrink: 0;
-  margin-left: 4px;
+}
+
+@media (hover: hover) {
+  .item:not(:hover, :focus-within, :has([aria-expanded='true'])) .action {
+    opacity: 0;
+    pointer-events: none;
+  }
 }
 
 .renameInput {
-  box-sizing: border-box;
   width: 100%;
-  height: 40px;
-  padding: 0 10px;
-  border-radius: 12px;
-  border: 1px solid var(--dsw-alias-brand-primary);
-  background-color: var(--dsw-specific-input-major);
-  color: var(--dsw-alias-label-primary);
-  font: inherit;
-  font-size: 14px;
-  outline: none;
-}
-
-@media (hover: none) {
-  .action {
-    display: flex;
-  }
-}
-
-@media not all and (min-width: 768px) {
-  .item {
-    height: 44px;
-    padding: 11px 6px 11px 12px;
-    border-radius: 16px;
-    font-size: 16px;
-  }
-
-  .title {
-    line-height: 22px;
-  }
-
-  .renameInput {
-    height: 44px;
-    padding: 0 12px;
-    border-radius: 16px;
-    font-size: 16px;
-  }
+  min-width: 0;
 }
