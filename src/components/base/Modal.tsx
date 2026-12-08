@@ -5,6 +5,7 @@ import { useTranslate } from '../../i18n/index.js'
 import { IconCloseOutline16 } from './icons.js'
 import { IconButton } from './IconButton.js'
 import styles from './Modal.module.css'
+import { ReferenceSurface } from '../../glass/ReferenceSurface.js'
 
 /** 当前打开的弹窗，后打开的在末尾；叠放时 Esc 只关闭最上层 */
 const openModals: object[] = []
@@ -59,18 +60,23 @@ export const Modal = ({
       <div
         className={clsx(styles.content, className)}
         data-glass="modal"
-        data-glass-radius="28"
+        data-glass-radius="30"
+        data-glass-host=""
+        data-glass-kind="dialog"
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
       >
-        <div className={styles.header}>
-          <div id={titleId} className={styles.title}>
+        <ReferenceSurface kind="dialog" />
+        <div className={styles.header} data-modal-header="">
+          <div id={titleId} className={styles.title} data-glass-text="">
             {title}
           </div>
           {closable ? (
             <IconButton
               className={styles.close}
+              data-glass="control"
+              data-glass-radius="18"
               tone="primary"
               icon={<IconCloseOutline16 />}
               aria-label={t('close')}

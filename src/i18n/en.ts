@@ -190,4 +190,11 @@ export const en = {
   glassTransparency: 'Transparency',
   glassReset: 'Reset',
   glassCssHint: 'Simplified rendering is active. Refraction is available in WebGL mode.',
+  glassAppearanceTab: 'Appearance',
+  glassMaterialTitle: 'Glass material',
+  glassLiveSample: 'Live glass',
+  glassLiveHint: 'Move the cursor across the edge',
+  demoStart: 'Try a demo conversation',
+  demoPrompt: 'Show me the Liquid Glass interactions',
+  demoConnection: 'Demo mode is active. Add a DeepSeek API key to get live replies.',
 } satisfies Record<keyof typeof zh, string>

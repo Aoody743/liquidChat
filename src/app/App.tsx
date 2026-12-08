@@ -14,13 +14,15 @@ import { closeSearchPanel } from '../components/search/searchPanelState.js'
 import { SessionView } from '../components/session/SessionView.js'
 import { MobileHeader } from '../components/session/MobileHeader.js'
 import { Welcome } from '../components/session/Welcome.js'
-import { ensureApiKey } from '../components/settings/settingsDialogState.js'
+import { openSettings } from '../components/settings/settingsDialogState.js'
+import { IconSettingsOutline16 } from '../components/base/icons.js'
 import { SettingsDialog } from '../components/settings/SettingsDialog.js'
 import { Toast } from '../components/base/Toast.js'
 import { showToast } from '../components/base/toastState.js'
 import { onUploadNotice } from '../services/attachments.js'
 import { Button } from '../components/base/Button.js'
 import { GlassLayer } from '../glass/GlassLayer.js'
+import { ReferenceSurface } from '../glass/ReferenceSurface.js'
 import { stopReadAloud } from '../services/speech/readAloud.js'
 import { CollapsedSider } from '../components/sider/CollapsedSider.js'
 import { closeMobileSider } from '../components/sider/mobileSiderState.js'
@@ -70,8 +72,6 @@ export const App = () => {
 
   useEffect(() => {
     void initChat()
-    // 首次打开先在设置里输入 API Key
-    ensureApiKey()
   }, [])
 
   return (
@@ -80,6 +80,20 @@ export const App = () => {
       <div ref={frameRef} className={styles.frame} data-app-frame="" data-glass-clear="">
         {isMobile ? <MobileSider /> : siderCollapsed ? null : <Sider />}
         <main className={styles.main}>
+          <button
+            type="button"
+            className="glass-app-settings"
+            aria-label={t('settings')}
+            data-glass="control"
+            data-glass-radius="999"
+            data-glass-host=""
+            data-glass-kind="button"
+            onClick={() => openSettings('appearance')}
+          >
+            <ReferenceSurface />
+            <IconSettingsOutline16 />
+            <span data-glass-text="">{t('settings')}</span>
+          </button>
           {saveError ? (
             <div className={styles.saveError} role="alert">
               <span>{t('sessionSaveFailed')}</span>

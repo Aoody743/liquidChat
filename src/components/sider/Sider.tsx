@@ -1,7 +1,7 @@
 import clsx from 'clsx'
 import { useEffect, useMemo, useState } from 'react'
 import { useTranslate } from '../../i18n/index.js'
-import { IconPanelLeftOutline16, IconSettingsOutline16, NewChatIcon } from '../base/icons.js'
+import { IconPanelLeftOutline16, NewChatIcon } from '../base/icons.js'
 import { setSiderCollapsed } from '../../services/settings.js'
 import { groupSessions } from '../../services/chat/sessionGroups.js'
 import { newChat, removeSession, useChatStore } from '../../services/chat/store.js'
@@ -10,10 +10,10 @@ import { Button } from '../base/Button.js'
 import { IconButton } from '../base/IconButton.js'
 import { Modal } from '../base/Modal.js'
 import { showToast } from '../base/toastState.js'
-import { openSettings } from '../settings/settingsDialogState.js'
 import { closeMobileSider, useMobileSider } from './mobileSiderState.js'
 import { SessionItem } from './SessionItem.js'
 import styles from './Sider.module.css'
+import { ReferenceSurface } from '../../glass/ReferenceSurface.js'
 
 /** 展开的侧边栏：名称与收起按钮、开启新对话、按时间分组的会话列表、底部设置；移动端放在抽屉里，收起按钮关闭抽屉 */
 export const Sider = ({ mobile = false }: { mobile?: boolean }) => {
@@ -50,9 +50,10 @@ export const Sider = ({ mobile = false }: { mobile?: boolean }) => {
   }, [])
 
   return (
-    <div className={clsx(styles.sider, mobile && styles.mobile)} data-glass="sidebar" data-glass-radius="24">
+    <div className={clsx(styles.sider, mobile && styles.mobile)} data-glass="sidebar" data-glass-radius="28" data-glass-host="" data-glass-kind="panel" data-floating-sider="">
+      <ReferenceSurface kind="panel" staticGlass />
       <div className={styles.top}>
-        <div className={styles.appName}>{t('appName')}</div>
+        <div className={styles.appName} data-glass-text="">{t('appName')}</div>
         <IconButton
           size="m"
           icon={<IconPanelLeftOutline16 />}
@@ -66,11 +67,14 @@ export const Sider = ({ mobile = false }: { mobile?: boolean }) => {
         className={styles.newChat}
         data-glass="pill"
         data-glass-radius="20"
+        data-glass-host=""
+        data-glass-kind="button"
         onClick={() => {
           newChat()
           closeMobileSider()
         }}
       >
+        <ReferenceSurface />
         <span className={styles.newChatIcon}>
           <NewChatIcon />
         </span>
@@ -94,18 +98,6 @@ export const Sider = ({ mobile = false }: { mobile?: boolean }) => {
             </div>
           ))}
         </div>
-      </div>
-      <div className={styles.bottom}>
-        <button
-          type="button"
-          className={styles.settings}
-          onClick={() => openSettings('general')}
-        >
-          <span className={styles.settingsIcon}>
-            <IconSettingsOutline16 />
-          </span>
-          <span className={styles.settingsLabel}>{t('settings')}</span>
-        </button>
       </div>
       {deleting ? (
         <Modal

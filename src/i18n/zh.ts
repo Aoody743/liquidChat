@@ -181,4 +181,11 @@ export const zh = {
   glassTransparency: '通透度',
   glassReset: '恢复默认',
   glassCssHint: '当前设备使用简化效果，折射调节仅在 WebGL 模式生效。',
+  glassAppearanceTab: '外观',
+  glassMaterialTitle: '玻璃材质',
+  glassLiveSample: '液态玻璃',
+  glassLiveHint: '把鼠标移过玻璃边缘',
+  demoStart: '试一段演示对话',
+  demoPrompt: '展示液态玻璃的交互效果',
+  demoConnection: '当前使用演示模式。添加 DeepSeek API Key 后即可使用实时回复。',
 } as const

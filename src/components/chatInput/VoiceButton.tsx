@@ -4,6 +4,7 @@ import { IconMicFill16, IconMicOutline16 } from '../base/icons.js'
 import { Tooltip } from '../base/Tooltip.js'
 import type { VoiceInputStatus } from './useVoiceInput.js'
 import styles from './VoiceButton.module.css'
+import { ReferenceSurface } from '../../glass/ReferenceSurface.js'
 
 /**
  * 语音输入按钮。
@@ -48,6 +49,8 @@ export const VoiceButton = ({
           )}
           data-glass="pill"
           data-glass-radius="17"
+          data-glass-host=""
+          data-glass-kind="button"
           aria-label={label}
           aria-pressed={recording}
           aria-disabled={disabled}
@@ -57,6 +60,7 @@ export const VoiceButton = ({
             }
           }}
         >
+          <ReferenceSurface />
           {recording ? (
             <span className={styles.active}>
               <span className={styles.halo} />

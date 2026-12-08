@@ -33,6 +33,7 @@ import { VoiceButton } from './VoiceButton.js'
 import { Spectrum } from './Spectrum.js'
 import { useTranslate } from '../../i18n/index.js'
 import styles from './ChatInput.module.css'
+import { ReferenceSurface } from '../../glass/ReferenceSurface.js'
 
 /** 输入框：自适应高度的文本框 + 文件 + 深度思考与智能搜索开关 + 语音输入 + 发送 / 停止 */
 export const ChatInput = memo(function ChatInput({ sessionId }: { sessionId: string | null }) {
@@ -141,7 +142,7 @@ const Input = ({ sessionId }: { sessionId: string | null }) => {
       return
     }
     // 文本与上传完成态由提交动作读取最新快照，不使用上一次渲染的草稿。
-    if (!ensureApiKey() || !sendMessage(sessionId)) {
+    if (!sendMessage(sessionId)) {
       return
     }
     stopReadAloud()
@@ -155,53 +156,56 @@ const Input = ({ sessionId }: { sessionId: string | null }) => {
   return (
     <div
       className={clsx(styles.wrapper, sessionId === null ? styles.home : styles.session)}
-      data-glass="input"
-      data-glass-radius="24"
+      data-glass-composer=""
       onClick={(event) => {
         if (event.target === event.currentTarget) {
           textareaRef.current?.focus({ preventScroll: true })
         }
       }}
     >
-      <DraftAttachments items={attachments} onRetry={retryFile} onRemove={removeFile} />
-      <div className={styles.textareaWrapper}>
-        <textarea
-          ref={textareaRef}
-          className={clsx(styles.textarea, recording && isMobile && styles.textareaHidden)}
-          placeholder={t('chatInputPlaceholderChat')}
-          rows={2}
-          // 移动端不自动聚焦，避免一打开就弹出键盘
-          autoFocus={!isMobile}
-          disabled={importingHistory}
-          value={text}
-          onChange={(event) => setText(event.target.value)}
-          onMouseDown={(event) => {
-            // 首次点击时手动聚焦，避免 Safari 把整个页面滚到输入框位置。
-            if (isMobile && event.button === 0 && document.activeElement !== event.currentTarget) {
-              event.preventDefault()
-              event.currentTarget.focus({ preventScroll: true })
-            }
-          }}
-          onKeyDown={(event) => {
-            if (event.key === 'Enter' && !event.shiftKey && !event.nativeEvent.isComposing) {
-              event.preventDefault()
-              send()
-            }
-          }}
-          onPaste={(event) => {
-            const files = Array.from(event.clipboardData.files)
-            if (files.length > 0) {
-              event.preventDefault()
-              acceptFiles(files)
-            }
-          }}
-        />
-        {recording && isMobile ? <Spectrum getAnalyser={voice.getAnalyser} /> : null}
-        <div className={styles.mirror} aria-hidden>
-          {`${text}\n`}
+      <div className="glass-composer-field" data-glass="input" data-glass-radius="28" data-glass-host="" data-glass-kind="input">
+        <ReferenceSurface kind="input" staticGlass />
+        <DraftAttachments items={attachments} onRetry={retryFile} onRemove={removeFile} />
+        <div className={styles.textareaWrapper}>
+          <textarea
+            ref={textareaRef}
+          data-glass-text=""
+            className={clsx(styles.textarea, recording && isMobile && styles.textareaHidden)}
+            placeholder={t('chatInputPlaceholderChat')}
+            rows={2}
+            // 移动端不自动聚焦，避免一打开就弹出键盘
+            autoFocus={!isMobile}
+            disabled={importingHistory}
+            value={text}
+            onChange={(event) => setText(event.target.value)}
+            onMouseDown={(event) => {
+              // 首次点击时手动聚焦，避免 Safari 把整个页面滚到输入框位置。
+              if (isMobile && event.button === 0 && document.activeElement !== event.currentTarget) {
+                event.preventDefault()
+                event.currentTarget.focus({ preventScroll: true })
+              }
+            }}
+            onKeyDown={(event) => {
+              if (event.key === 'Enter' && !event.shiftKey && !event.nativeEvent.isComposing) {
+                event.preventDefault()
+                send()
+              }
+            }}
+            onPaste={(event) => {
+              const files = Array.from(event.clipboardData.files)
+              if (files.length > 0) {
+                event.preventDefault()
+                acceptFiles(files)
+              }
+            }}
+          />
+          {recording && isMobile ? <Spectrum getAnalyser={voice.getAnalyser} /> : null}
+          <div className={styles.mirror} aria-hidden>
+            {`${text}\n`}
+          </div>
         </div>
       </div>
-      <div className={styles.functionRow}>
+      <div className={styles.functionRow} data-glass-composer-tools="">
         {/* 深度思考 / 智能搜索开关，tooltip 在按钮上方 */}
         <div ref={togglesRef} className={styles.toggles}>
           <Tooltip content={t('deactivatedThinkTooltip')}>
@@ -209,13 +213,16 @@ const Input = ({ sessionId }: { sessionId: string | null }) => {
               type="button"
               className={clsx(styles.toggle, thinking && styles.selected)}
               data-glass="pill"
-              data-glass-radius="16"
+              data-glass-radius="999"
+              data-glass-host=""
+              data-glass-kind="button"
               aria-label={t('thinkingSwitch')}
               aria-pressed={thinking}
               onClick={() => setThinking(!thinking)}
             >
+              <ReferenceSurface />
               <IconThinkOutline14 />
-              <span className={styles.toggleLabel}>{t('thinkingSwitch')}</span>
+              <span className={styles.toggleLabel} data-glass-text="">{t('thinkingSwitch')}</span>
             </button>
           </Tooltip>
           <Tooltip content={t('deactivatedSearchTooltip')}>
@@ -223,13 +230,16 @@ const Input = ({ sessionId }: { sessionId: string | null }) => {
               type="button"
               className={clsx(styles.toggle, search && styles.selected)}
               data-glass="pill"
-              data-glass-radius="16"
+              data-glass-radius="999"
+              data-glass-host=""
+              data-glass-kind="button"
               aria-label={t('search')}
               aria-pressed={search}
               onClick={() => setSearch(!search)}
             >
+              <ReferenceSurface />
               <IconGlobeLanguageOutline14 />
-              <span className={styles.toggleLabel}>{t('search')}</span>
+              <span className={styles.toggleLabel} data-glass-text="">{t('search')}</span>
             </button>
           </Tooltip>
         </div>
@@ -252,6 +262,8 @@ const Input = ({ sessionId }: { sessionId: string | null }) => {
             tone="primary"
             icon={<IconPaperclipOutline16 />}
             tooltip={t('uploadFile')}
+            data-glass="control"
+            data-glass-radius="999"
             disabled={importingHistory}
             onClick={() => ensureApiKey() && fileInputRef.current?.click()}
           />
@@ -271,13 +283,16 @@ const Input = ({ sessionId }: { sessionId: string | null }) => {
               type="button"
               className={styles.sendButton}
               data-glass="pill"
-              data-glass-radius="17"
+              data-glass-radius="999"
+              data-glass-host=""
+              data-glass-kind="button"
               aria-label={t('chatInputStopButtonTooltip')}
               onClick={() => {
                 stopReadAloud()
                 stopReply(sessionId)
               }}
             >
+              <ReferenceSurface />
               <IconStopFill16 />
             </button>
           ) : (
@@ -285,11 +300,14 @@ const Input = ({ sessionId }: { sessionId: string | null }) => {
               type="button"
               className={clsx(styles.sendButton, !canSend && styles.disabled)}
               data-glass="pill"
-              data-glass-radius="17"
+              data-glass-radius="999"
+              data-glass-host=""
+              data-glass-kind="button"
               aria-label={t('send')}
               aria-disabled={!canSend}
               onClick={send}
             >
+              <ReferenceSurface />
               <IconSendOutline16 />
             </button>
           )}

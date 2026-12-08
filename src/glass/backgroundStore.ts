@@ -9,7 +9,7 @@ type BackgroundState = {
 
 const STORAGE_KEY = 'liquidchat:background'
 
-const fallback: BackgroundState = { mode: 'blank', imageUrl: null }
+const fallback: BackgroundState = { mode: 'gradient', imageUrl: null }
 
 const readState = (): BackgroundState => {
   try {

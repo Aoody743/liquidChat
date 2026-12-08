@@ -1,6 +1,7 @@
 import clsx from 'clsx'
 import type { ButtonHTMLAttributes, ReactNode } from 'react'
 import { Tooltip, type TooltipPlacement } from './Tooltip.js'
+import { ReferenceSurface } from '../../glass/ReferenceSurface.js'
 import styles from './IconButton.module.css'
 
 /**
@@ -27,8 +28,11 @@ export const IconButton = ({
       type="button"
       className={clsx(styles.button, styles[size], styles[tone], className)}
       aria-label={tooltip}
+      data-glass-host=""
+      data-glass-kind="button"
       {...props}
     >
+      <ReferenceSurface />
       {icon}
     </button>
   )

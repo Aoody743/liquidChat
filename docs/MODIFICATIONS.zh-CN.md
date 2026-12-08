@@ -1,5 +1,11 @@
 # liquidChat 修改说明
 
+## 当前玻璃实现（2026-12-08）
+
+下文记录的早期自研着色器已经替换。当前界面接入了 [bilalgursen/liquid-glass](https://github.com/bilalgursen/liquid-glass) 的 MIT 渲染器和交互组件，固定版本见 [`src/glass/vendor/UPSTREAM.md`](../src/glass/vendor/UPSTREAM.md)。应用封装将上游玻璃分别用于按钮、输入框、侧栏、用户消息气泡和弹窗。DOM 快照会绘制玻璃后面的文字和行内 SVG 图标；上游按钮动效和分段选项镜片也保留。外观面板只保留折射、模糊、通透度三个参数。本地演示对话无需 API Key。
+
+本段之后的步骤和文件说明是旧渲染器的历史记录，不再描述当前运行时的渲染管线。
+
 本文是把 [deepseek-ai/chat-demo](https://github.com/deepseek-ai/chat-demo) 做成 **liquidChat** 的完整步骤和关键文件变更。液态玻璃渲染改自 [iyinchao/liquid-glass-studio](https://github.com/iyinchao/liquid-glass-studio)。英文版见 [MODIFICATIONS.md](./MODIFICATIONS.md)。
 
 本仓库不主张对上述两个上游项目的原创署名。聊天主体版权归 DeepSeek（MIT），玻璃光学模型版权归 Charles Yin（MIT）。两份许可证都随构建复制到 `dist/`。
