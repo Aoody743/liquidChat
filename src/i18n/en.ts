@@ -184,4 +184,10 @@ export const en = {
   glassImage: 'Image',
   glassImagePick: 'Upload image',
   glassImageFailed: 'Could not read that image',
+  glassSettings: 'Glass appearance',
+  glassRefraction: 'Refraction',
+  glassBlur: 'Blur',
+  glassTransparency: 'Transparency',
+  glassReset: 'Reset',
+  glassCssHint: 'Simplified rendering is active. Refraction is available in WebGL mode.',
 } satisfies Record<keyof typeof zh, string>

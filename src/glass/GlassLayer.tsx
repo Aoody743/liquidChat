@@ -13,6 +13,7 @@ import {
 } from './backgroundStore.js'
 import { collectPanels } from './panels.js'
 import { materialForTheme } from './params.js'
+import { useGlassSettings } from './glassSettings.js'
 import { GlassRenderer } from './renderer.js'
 
 /**
@@ -23,6 +24,7 @@ export const GlassLayer = () => {
   const theme = useTheme()
   const backgroundMode = useBackgroundMode()
   const imageUrl = useBackgroundImageUrl()
+  const settings = useGlassSettings()
   const [mode, setMode] = useState<GlassMode>(resolveInitialMode)
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const popupRef = useRef<HTMLCanvasElement>(null)
@@ -30,6 +32,7 @@ export const GlassLayer = () => {
   const themeRef = useRef(theme)
   const backgroundModeRef = useRef(backgroundMode)
   const imageRef = useRef<HTMLImageElement | null>(null)
+  const settingsRef = useRef(settings)
   const pointerRef = useRef({
     x: 0,
     y: 0,
@@ -42,6 +45,19 @@ export const GlassLayer = () => {
   })
   themeRef.current = theme
   backgroundModeRef.current = backgroundMode
+  settingsRef.current = settings
+
+  useEffect(() => {
+    const style = document.body.style
+    style.setProperty('--glass-blur', `${4 + settings.blur * 0.2}px`)
+    style.setProperty('--glass-opacity', `${0.16 + (100 - settings.transparency) * 0.004}`)
+    style.setProperty('--glass-opacity-dark', `${0.22 + (100 - settings.transparency) * 0.004}`)
+    return () => {
+      style.removeProperty('--glass-blur')
+      style.removeProperty('--glass-opacity')
+      style.removeProperty('--glass-opacity-dark')
+    }
+  }, [settings])
 
   useLayoutEffect(() => {
     const body = document.body
@@ -167,7 +183,7 @@ export const GlassLayer = () => {
         const scaleY = canvasEl.height / cssHeight
         const stretchX = Math.max(-28, Math.min(28, pointer.vx * 0.018 * scaleX))
         const stretchY = Math.max(-28, Math.min(28, -pointer.vy * 0.018 * scaleY))
-        const material = materialForTheme(themeRef.current)
+        const material = materialForTheme(themeRef.current, settingsRef.current)
         const wallpaper = imageRef.current
         const backgroundMode = backgroundModeRef.current
         const wallpaperMode =
@@ -287,7 +303,7 @@ export const GlassLayer = () => {
           <canvas ref={popupRef} className="glass-canvas glass-canvas-popup" aria-hidden="true" />
         </>
       ) : null}
-      <BackgroundControl />
+      <BackgroundControl mode={mode} />
     </>
   )
 }

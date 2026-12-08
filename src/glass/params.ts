@@ -31,7 +31,7 @@ export type GlassMaterial = {
 const lightMaterial: GlassMaterial = {
   theme: 0,
   refThickness: 16,
-  refDistance: 0.035,
+  refDistance: 0.065,
   refFactor: 1.28,
   refDispersion: 3.5,
   refFresnelRange: 22,
@@ -45,16 +45,16 @@ const lightMaterial: GlassMaterial = {
   glareOppositeFactor: 0.55,
   darkEdgeWidth: 5,
   darkEdgeFactor: 0.16,
-  tint: [1, 1, 1, 0.16],
-  shadow: 0.1,
-  blurRadius: 2,
+  tint: [1, 1, 1, 0.08],
+  shadow: 0.045,
+  blurRadius: 4,
   scrim: 0.2,
 }
 
 const darkMaterial: GlassMaterial = {
   theme: 1,
   refThickness: 16,
-  refDistance: 0.035,
+  refDistance: 0.065,
   refFactor: 1.32,
   refDispersion: 3.5,
   refFresnelRange: 22,
@@ -68,11 +68,20 @@ const darkMaterial: GlassMaterial = {
   glareOppositeFactor: 0.5,
   darkEdgeWidth: 5,
   darkEdgeFactor: 0.32,
-  tint: [0.78, 0.82, 0.9, 0.18],
-  shadow: 0.18,
-  blurRadius: 2,
+  tint: [0.38, 0.42, 0.5, 0.1],
+  shadow: 0.08,
+  blurRadius: 4,
   scrim: 0.34,
 }
 
-export const materialForTheme = (theme: Theme): GlassMaterial =>
-  theme === 'dark' ? darkMaterial : lightMaterial
+export type GlassSettings = { refraction: number; blur: number; transparency: number }
+
+export const materialForTheme = (theme: Theme, settings: GlassSettings): GlassMaterial => {
+  const base = theme === 'dark' ? darkMaterial : lightMaterial
+  return {
+    ...base,
+    refDistance: 0.015 + settings.refraction * 0.001,
+    blurRadius: Math.max(1, Math.round(1 + settings.blur * 0.11)),
+    tint: [base.tint[0], base.tint[1], base.tint[2], 0.28 * (1 - settings.transparency / 100)],
+  }
+}

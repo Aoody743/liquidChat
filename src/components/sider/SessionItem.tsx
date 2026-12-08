@@ -52,8 +52,6 @@ export const SessionItem = memo(function SessionItem({
   return (
     <div
       className={clsx(styles.item, active && styles.active)}
-      data-glass="row"
-      data-glass-radius="12"
       onClick={() => {
         selectSession(session.id)
         closeMobileSider()

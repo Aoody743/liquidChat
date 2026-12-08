@@ -12,7 +12,7 @@ export const Welcome = () => {
     <div className={styles.container}>
       {isMobile ? <MobileHeader /> : null}
       <div className={styles.welcome}>
-        <div className={styles.greeting} data-glass="card" data-glass-radius="18">
+        <div className={styles.greeting}>
           {t('welcomeMessageChat250808')}
         </div>
         <ChatInput sessionId={null} />
