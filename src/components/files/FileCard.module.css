@@ -5,38 +5,32 @@
   flex-shrink: 0;
   box-sizing: border-box;
   width: 240px;
+  max-width: 100%;
   min-height: 64px;
   padding: 0 12px 0 14px;
   border-radius: 16px;
-  border: 1px solid var(--dsw-alias-border-l2);
-  background-color: var(--dsw-specific-input-major);
-  cursor: default;
-  transition: background-color 0.2s ease-in-out;
-
-  > a {
-    position: absolute;
-    inset: 0;
-  }
-
-  &:hover .remove {
-    opacity: 1;
-  }
+  border: 1px solid color-mix(in srgb, currentColor 13%, transparent);
+  background-color: color-mix(
+    in srgb,
+    var(--workspace-glass-tint, currentColor) calc(var(--workspace-glass-control-opacity, 0.18) * 100%),
+    transparent
+  );
 }
 
-.clickable {
-  cursor: pointer;
-
-  &:hover {
-    background-color: var(--dsw-alias-interactive-bg-hover);
+.card.clickable {
+  &:hover,
+  &:focus-within {
+    border-color: color-mix(in srgb, currentColor 27%, transparent);
   }
 }
 
 .editable {
-  padding-right: 24px;
+  padding-inline-end: 46px;
 }
 
 .failed {
-  border-color: var(--dsw-alias-state-error-primary);
+  outline: 1px solid var(--dsw-alias-state-error-primary);
+  outline-offset: -1px;
 
   .subCaption {
     color: var(--dsw-alias-state-error-primary);
@@ -99,30 +93,33 @@
   line-height: 18px;
   white-space: nowrap;
   text-overflow: ellipsis;
-  color: var(--dsw-alias-label-tertiary);
+  color: var(--dsw-alias-label-secondary);
 }
 
-.remove {
+.open {
   position: absolute;
-  top: 4px;
-  right: 4px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 18px;
-  height: 18px;
+  inset: 0;
   padding: 0;
-  border: none;
-  border-radius: 50%;
-  color: var(--dsw-alias-label-primary-inverted);
-  background-color: var(--dsw-alias-button-contrast-fill);
+  border: 0;
+  border-radius: inherit;
+  background: transparent;
   cursor: pointer;
-  opacity: 0;
-  transition: opacity 0.2s ease-in-out;
+
+  &:focus-visible {
+    outline: 2px solid var(--dsw-alias-brand-primary);
+    outline-offset: -2px;
+  }
 }
 
-.invalidRemove {
-  opacity: 1;
-  color: var(--dsw-alias-label-primary-foreground);
-  background-color: var(--dsw-alias-state-error-primary);
+.card .remove {
+  position: absolute;
+  top: 50%;
+  right: 6px;
+  margin-top: -16px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spinner {
+    animation: none;
+  }
 }

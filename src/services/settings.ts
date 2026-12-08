@@ -1,6 +1,7 @@
 import { create } from 'zustand'
 import type { TtsVoice } from './api/speech.js'
 import { normalizeLocation, type UserLocation } from './location.js'
+import type { ReasoningEffort } from './api/types.js'
 
 export type Locale = 'zh-CN' | 'en-US'
 
@@ -14,8 +15,7 @@ type Settings = {
   themePreference: ThemePreference
   location: UserLocation | null
   ttsVoice: TtsVoice
-  thinking: boolean
-  search: boolean
+  reasoningEffort: 'none' | ReasoningEffort
   siderCollapsed: boolean
 }
 
@@ -26,7 +26,7 @@ const KEYS = {
   themePreference: 'chat-demo:theme-preference',
   ttsVoice: 'chat-demo:tts-voice',
   thinking: 'chat-demo:thinking',
-  search: 'chat-demo:search',
+  reasoningEffort: 'chat-demo:reasoning-effort',
   siderCollapsed: 'chat-demo:sider-collapsed',
 } as const
 
@@ -87,14 +87,21 @@ const initialThemePreference = (): ThemePreference => {
 /** 未保存过时使用服务端默认音色 stella（海星） */
 const initialTtsVoice = (): TtsVoice => (read(KEYS.ttsVoice) === 'tide' ? 'tide' : 'stella')
 
+const initialReasoningEffort = (): Settings['reasoningEffort'] => {
+  const saved = read(KEYS.reasoningEffort)
+  if (saved === 'none' || saved === 'low' || saved === 'high' || saved === 'max') {
+    return saved
+  }
+  return read(KEYS.thinking) === 'true' ? 'high' : 'none'
+}
+
 export const useSettings = create<Settings>(() => ({
   apiKey: read(KEYS.apiKey),
   locale: initialLocale(),
   location: initialLocation(),
   themePreference: initialThemePreference(),
   ttsVoice: initialTtsVoice(),
-  thinking: read(KEYS.thinking) === 'true',
-  search: read(KEYS.search) === 'true',
+  reasoningEffort: initialReasoningEffort(),
   siderCollapsed: read(KEYS.siderCollapsed) === 'true',
 }))
 
@@ -124,14 +131,9 @@ export const setApiKey = (apiKey: string | null) => {
   useSettings.setState({ apiKey })
 }
 
-export const setThinking = (thinking: boolean) => {
-  write(KEYS.thinking, String(thinking))
-  useSettings.setState({ thinking })
-}
-
-export const setSearch = (search: boolean) => {
-  write(KEYS.search, String(search))
-  useSettings.setState({ search })
+export const setReasoningEffort = (reasoningEffort: Settings['reasoningEffort']) => {
+  write(KEYS.reasoningEffort, reasoningEffort)
+  useSettings.setState({ reasoningEffort })
 }
 
 export const setSiderCollapsed = (siderCollapsed: boolean) => {

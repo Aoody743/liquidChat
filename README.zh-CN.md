@@ -2,11 +2,11 @@
 
 [English](README.md) | 简体中文
 
-带 Apple 风格液态玻璃界面的 DeepSeek 聊天应用。对话功能来自 [deepseek-ai/chat-demo](https://github.com/deepseek-ai/chat-demo)，折射、色散、菲涅尔和模糊来自 [iyinchao/liquid-glass-studio](https://github.com/iyinchao/liquid-glass-studio)。本仓库不主张对这两个项目的原创署名。两者都是 MIT，见 [LICENSE](LICENSE)、[licenses/LICENSE-liquid-glass-studio](licenses/LICENSE-liquid-glass-studio) 和 [licenses/NOTICE.md](licenses/NOTICE.md)。
+带 Apple 风格液态玻璃界面的 DeepSeek 聊天应用。对话功能来自 [deepseek-ai/chat-demo](https://github.com/deepseek-ai/chat-demo)，玻璃渲染器和交互组件来自 [bilalgursen/liquid-glass](https://github.com/bilalgursen/liquid-glass)，固定版本见 [`src/glass/vendor/UPSTREAM.md`](src/glass/vendor/UPSTREAM.md)。本仓库不主张对这两个项目的原创署名。两者都是 MIT，见 [LICENSE](LICENSE)、[licenses/LICENSE-liquid-glass-ui](licenses/LICENSE-liquid-glass-ui) 和 [licenses/NOTICE.md](licenses/NOTICE.md)。
 
 在线地址：https://aoody743.github.io/liquidChat/
 
-不需要自建后端。浏览器直接请求 DeepSeek API。第一次聊天前请在设置里填写 API Key。
+不需要自建后端。正式回复由浏览器直接请求 DeepSeek API。无需 API Key 就能先试本地演示对话；要使用 DeepSeek 时，再到设置里添加 Key。
 
 ## 本地运行
 
@@ -25,9 +25,9 @@ pnpm type
 pnpm lint
 ```
 
-生产包按 GitHub 项目 Pages 的路径 `/liquidChat/` 构建。若要在网站根路径本地预览，使用 `PUBLIC_PATH=/ pnpm build`。地址栏加 `?glass=css` 强制 CSS 回退，`?glass=webgl` 强制 WebGL。
+生产包按 GitHub 项目 Pages 的路径 `/liquidChat/` 构建。若要在网站根路径本地预览，使用 `PUBLIC_PATH=/ pnpm build`。程序会自动选择 WebGL2；环境不支持时使用 CSS 回退。
 
-## 保留的聊天能力
+## 聊天能力
 
 与 chat-demo 一致，业务代码在 `src/services/`，这次没有改写：
 
@@ -36,39 +36,24 @@ pnpm lint
 - 上传、粘贴、拖拽附件；语音输入和朗读。
 - Markdown、代码高亮、KaTeX、Mermaid。
 - 中英文、浅色 / 深色、移动端布局、位置、历史导入导出。
+- 无需 API Key 即可体验的本地演示对话。
 
 API Key 和设置在 `localStorage`。会话和附件在 IndexedDB。导入历史会在确认后替换本地会话。格式见 [src/services/chat/history/README.md](src/services/chat/history/README.md)。
 
 ## 液态玻璃
 
-`GlassLayer` 在聊天界面下绘制 WebGL 玻璃，并使用独立图层绘制弹窗。侧栏、输入框、气泡和弹窗具有玻璃材质，正文和按钮保留清晰的层次。右上角“玻璃外观”可调节折射、模糊和通透度，并选择空白、渐变或本地图片背景。折射依赖背景的细节，渐变或图片通常比空白背景更容易看出效果。
+页面接入固定版本的上游 WebGL2 引擎，为按钮、输入框、悬浮侧栏、消息气泡和弹窗分别绘制玻璃。DOM 快照会读取玻璃后面的页面内容，包括文字和行内 SVG 图标，所以它们也会透过镜片折射。按钮会随鼠标鼓起、拉伸，设置里的分段选项使用上游滑动玻璃镜片。
 
-- **折射**：沿用 studio 的厚度 / Snell 边缘系数。
-- **色散**：沿法线错开红、绿、蓝采样。
-- **菲涅尔和高光**打在边缘，背光一侧有暗边。
-- **浅色 / 深色**使用不同的染色、折射率和边缘强度。
-- **手机、没有 WebGL2、系统降低透明度、或持续掉帧**时改用 CSS `backdrop-filter`。
-- **CSS 回退**支持模糊和通透度调节；折射调节需要 WebGL。
+“外观”面板只保留三个参数：**折射、模糊、通透度**。背景可以选空白、渐变或本地图片；渐变和图片更容易看出折射。设备不支持 WebGL2 时，玻璃表面会回退到 CSS `backdrop-filter`。
 
-## 完整修改步骤和关键文件
+## 当前接入说明
 
-逐步说明和文件表写在 [docs/MODIFICATIONS.zh-CN.md](docs/MODIFICATIONS.zh-CN.md)。摘要如下。
+逐步说明和历史文件表见 [docs/MODIFICATIONS.zh-CN.md](docs/MODIFICATIONS.zh-CN.md)。目前的接入分为几层：
 
-1. 以 chat-demo 为骨架，保留 API、SSE、历史、Markdown 和语音。
-2. 从 liquid-glass-studio 抽出光学模型（折射、色散、菲涅尔、高光、暗边、可分离高斯模糊），改成可同时画多块超椭圆面板的 WebGL2 渲染器，而不是改聊天组件内部逻辑。
-3. 在侧栏、输入框、用户气泡、助手消息、弹窗、菜单、搜索面板、顶栏上加 `data-glass`。`GlassLayer` 每帧测量这些节点。
-4. 玻璃模式下清掉页面实底色，让画布透出。弹窗和菜单因为盖在其他 HTML 之上，额外使用 `backdrop-filter` 遮住背后的文字。
-5. 主题切换时更新玻璃参数和壁纸配色。壁纸支持动态渐变和本地图片。
-6. 移动端默认 CSS 回退，并在 WebGL 太慢时自动降级。
-7. `package.json` 的 `name` 改为 `liquidChat`，页面标题改为 liquidChat。生产资源前缀为 `/liquidChat/`，Pages 工作流在推送到 `main` 时构建并部署。
-
-### 新增
-
-`src/glass/`（`GlassLayer.tsx`、`renderer.ts`、`shaders.ts`、`panels.ts`、`params.ts`、`capabilities.ts`、`backgroundStore.ts`、`BackgroundControl.tsx`、`glass.css`）、`licenses/LICENSE-liquid-glass-studio`、`docs/MODIFICATIONS.md`、`docs/MODIFICATIONS.zh-CN.md`。
-
-### 修改
-
-`package.json`、`src/index.html`、`src/main.tsx`、`src/app/App.tsx`、`src/i18n/en.ts`、`src/i18n/zh.ts`、`rspack.config.ts`、`.github/workflows/pages.yml`，以及侧栏、输入框、消息、弹窗、菜单、搜索、欢迎页上的玻璃标记。`src/services/` 未改。
+1. `src/glass/vendor/` 保存固定版本的上游引擎、DOM 快照和镜片组件。
+2. `GlassLayer` 在应用根部挂载上游样式和动态背景；`ReferenceSurface` 将镜片绑定到各个按钮、输入框、侧栏、消息气泡和弹窗。
+3. 设置中的背景切换、三个玻璃参数和分段滑动镜片都使用独立控件。
+4. 无 API Key 时发送演示消息会返回本地预设内容；填写 Key 后则使用 DeepSeek 实时回复。
 
 ## 部署
 
@@ -78,4 +63,4 @@ API Key 和设置在 `localStorage`。会话和附件在 IndexedDB。导入历�
 
 ## 许可证
 
-聊天部分 [MIT](LICENSE)，Copyright (c) 2026 DeepSeek。玻璃着色改自 liquid-glass-studio，Copyright (c) 2024 Charles Yin，同样是 MIT。构建会把两份许可证复制到 `dist/`。
+聊天部分 [MIT](LICENSE)，Copyright (c) 2026 DeepSeek。玻璃 UI 来自 liquid-glass，Copyright (c) 2026 Bilal Abdullah Gürşen，同样是 MIT。构建会把两份许可证复制到 `dist/`。

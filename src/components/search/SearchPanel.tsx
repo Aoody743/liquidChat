@@ -4,6 +4,8 @@ import { IconButton } from '../base/IconButton.js'
 import { closeSearchPanel, useSearchPanel } from './searchPanelState.js'
 import { SourceCard } from './SourceCard.js'
 import styles from './SearchPanel.module.css'
+import { GlassCard } from '../../glass/vendor/glass-card.js'
+import { workspaceGlass } from '../../glass/workspaceGlass.js'
 
 /** 右侧「搜索结果」面板 */
 export const SearchPanel = () => {
@@ -14,11 +16,16 @@ export const SearchPanel = () => {
     return null
   }
   return (
-    <aside className={styles.panel} data-glass-clear="">
+    <GlassCard
+      {...workspaceGlass}
+      id="search-results"
+      className={styles.panel}
+      data-glass-material="overlay"
+      role="complementary"
+      aria-label={t('searchResult')}
+    >
       <div className={styles.header}>
-        <div role="heading" className={styles.title}>
-          {t('searchResult')}
-        </div>
+        <h2 className={styles.title}>{t('searchResult')}</h2>
         <IconButton
           icon={<IconCloseOutline16 />}
           aria-label={t('close')}
@@ -30,6 +37,6 @@ export const SearchPanel = () => {
           <SourceCard key={source.url} source={source} className={styles.item} />
         ))}
       </div>
-    </aside>
+    </GlassCard>
   )
 }

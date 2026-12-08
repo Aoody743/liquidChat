@@ -1,6 +1,8 @@
 import { useEffect, type HTMLAttributes, type MutableRefObject, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { useAnchoredPosition, useDelayedOpen } from '../base/anchored.js'
+import { GlassCard } from '../../glass/vendor/glass-card.js'
+import { workspaceGlass } from '../../glass/workspaceGlass.js'
 import styles from './HoverCard.module.css'
 
 const ENTER_DELAY = 300
@@ -42,13 +44,17 @@ export const HoverCard = ({
             <div
               ref={floatingRef}
               className={styles.card}
-              data-glass="card"
-              data-glass-radius="14"
               style={position ?? { top: 0, left: 0, visibility: 'hidden' }}
               onMouseEnter={cancel}
               onMouseLeave={() => schedule(false, LEAVE_DELAY)}
             >
-              {children}
+              <GlassCard
+                {...workspaceGlass}
+                className={styles.surface}
+                data-glass-material="overlay"
+              >
+                {children}
+              </GlassCard>
             </div>,
             document.body
           )

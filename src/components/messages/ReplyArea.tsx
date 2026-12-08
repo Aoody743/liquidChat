@@ -78,13 +78,18 @@ export const ReplyArea = memo(function ReplyArea({
   return (
     <div className={styles.area}>
       {title ? (
-        <div className={styles.title} onClick={() => setOpen((value) => !value)}>
+        <button
+          type="button"
+          className={styles.title}
+          aria-expanded={open}
+          onClick={() => setOpen((value) => !value)}
+        >
           <span className={clsx(styles.titleIcon, stopped && styles.stoppedIcon)}>
             <IconThinkOutline16 />
           </span>
           <span className={clsx(styles.titleText, titleActive && styles.shimmer)}>{title}</span>
           {open ? <IconChevronDownOutline14 /> : <IconChevronRightOutline14 />}
-        </div>
+        </button>
       ) : null}
       {open || !title ? (
         <div className={styles.steps}>
@@ -242,21 +247,30 @@ const SearchRow = ({
       </>
     )
   }
+  const Row = clickable ? 'button' : 'div'
+  const active = entry === panelEntry
   return (
-    <div
+    <Row
       className={clsx(
         styles.row,
         !isLast && styles.withLine,
         clickable && styles.clickable,
-        entry === panelEntry && styles.active
+        active && styles.active
       )}
-      onClick={clickable ? () => toggleSearchPanel(panelEntry, step.results) : undefined}
+      {...(clickable
+        ? {
+            type: 'button',
+            'aria-expanded': active,
+            'aria-controls': active ? 'search-results' : undefined,
+            onClick: () => toggleSearchPanel(panelEntry, step.results),
+          }
+        : {})}
     >
       <span className={styles.rowIcon}>
         {failed ? <IconSearchWarningOutline16 /> : <IconSearchOutline16 />}
       </span>
       {body}
-    </div>
+    </Row>
   )
 }
 
@@ -327,7 +341,8 @@ const OpenRow = ({
             <PageLink key={page.id} page={page} failedTip={t('toolOpenFailTooltip')} />
           ))}
           {count > 5 ? (
-            <span
+            <button
+              type="button"
               className={styles.chip}
               onClick={() =>
                 toggleSearchPanel(
@@ -337,7 +352,7 @@ const OpenRow = ({
               }
             >
               {t('toolOpenViewAll')}
-            </span>
+            </button>
           ) : null}
         </>
       )}

@@ -9,7 +9,6 @@ import { stopReadAloud } from '../../services/speech/readAloud.js'
 import type { UserMessage as UserMessageType } from '../../services/chat/types.js'
 import { Button } from '../base/Button.js'
 import { IconButton } from '../base/IconButton.js'
-import { ensureApiKey } from '../settings/settingsDialogState.js'
 import {
   BranchSwitcher,
   type MessageVersions,
@@ -18,6 +17,7 @@ import {
 import { MessageFile } from './MessageFile.js'
 import { CopyButton } from './CopyButton.js'
 import styles from './UserMessage.module.css'
+import { ClearGlassSurface } from '../../glass/ClearGlassSurface.js'
 
 export const UserMessage = memo(function UserMessage({
   sessionId,
@@ -55,7 +55,7 @@ export const UserMessage = memo(function UserMessage({
   }, [editing, draft])
 
   const sendEdit = () => {
-    if (canSend && ensureApiKey() && editMessage(sessionId, message.id, draft.trim())) {
+    if (canSend && editMessage(sessionId, message.id, draft.trim())) {
       stopReadAloud()
       setEditing(false)
     }
@@ -81,7 +81,7 @@ export const UserMessage = memo(function UserMessage({
         </div>
       ) : null}
       {editing ? (
-        <div className={styles.editor} data-glass="input" data-glass-radius="22">
+        <ClearGlassSurface className={styles.editor}>
           <textarea
             ref={textareaRef}
             className={styles.textarea}
@@ -111,13 +111,13 @@ export const UserMessage = memo(function UserMessage({
               {t('send')}
             </Button>
           </div>
-        </div>
+        </ClearGlassSurface>
       ) : (
         <>
           {message.content ? (
-            <div className={styles.bubble} data-glass="bubble" data-glass-radius="22">
+            <ClearGlassSurface className={styles.bubble}>
               {message.content}
-            </div>
+            </ClearGlassSurface>
           ) : null}
           <div className={styles.bottom}>
             <div className={clsx(styles.actions, isLast && styles.alwaysShow)}>

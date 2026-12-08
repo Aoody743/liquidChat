@@ -1,5 +1,11 @@
 # liquidChat modification notes
 
+## Current glass implementation (2026-12-08)
+
+The initial custom shader renderer described below has been replaced. The current UI vendors the MIT-licensed renderer and interaction components from [bilalgursen/liquid-glass](https://github.com/bilalgursen/liquid-glass), pinned at the revision listed in [`src/glass/vendor/UPSTREAM.md`](../src/glass/vendor/UPSTREAM.md). App-specific wrappers bind the upstream glass to buttons, inputs, the sidebar, user-message bubbles, and dialogs. The DOM snapshotter captures text and inline SVG icons behind each surface; the upstream button motion and segmented-control lens are retained. The Appearance panel keeps only refraction, blur, and transparency controls. A local demo chat works without an API key.
+
+The sections after this note are the historical record of the earlier renderer. They no longer describe the current runtime pipeline.
+
 This document is the full change log for turning [deepseek-ai/chat-demo](https://github.com/deepseek-ai/chat-demo) into **liquidChat**, with a liquid-glass layer adapted from [iyinchao/liquid-glass-studio](https://github.com/iyinchao/liquid-glass-studio).
 
 中文说明见 [MODIFICATIONS.zh-CN.md](./MODIFICATIONS.zh-CN.md).

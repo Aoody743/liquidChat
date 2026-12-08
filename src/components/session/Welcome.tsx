@@ -12,15 +12,8 @@ export const Welcome = () => {
     <div className={styles.container}>
       {isMobile ? <MobileHeader /> : null}
       <div className={styles.welcome}>
-        <div className={styles.greeting}>
-          {t('welcomeMessageChat250808')}
-        </div>
+        <h1 className={styles.greeting}>{t('appName')}</h1>
         <ChatInput sessionId={null} />
-        {isMobile ? (
-          <div className={styles.caveat} data-glass-caption="">
-            {t('contentCaveat')}
-          </div>
-        ) : null}
       </div>
     </div>
   )

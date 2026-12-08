@@ -10,22 +10,10 @@ export const CollapsedSider = () => {
   const t = useTranslate()
   return (
     <div className={styles.collapsed}>
-      <div className={styles.collapsedGroup} data-glass="pill" data-glass-radius="20">
-        <IconButton
-          size="m"
-          tone="primary"
-          icon={<IconPanelLeftOutline16 />}
-          tooltip={t('expandSiderbarButton')}
-          onClick={() => setSiderCollapsed(false)}
-        />
-        <IconButton
-          size="m"
-          tone="primary"
-          icon={<NewChatIcon />}
-          tooltip={t('newChat')}
-          onClick={newChat}
-        />
-      </div>
+      <IconButton size="m" tooltip={t('expandSiderbarButton')} tooltipPlacement="bottom"
+        icon={<IconPanelLeftOutline16 />} onClick={() => setSiderCollapsed(false)} />
+      <IconButton size="m" tooltip={t('newChat')} tooltipPlacement="bottom"
+        icon={<NewChatIcon />} onClick={newChat} />
     </div>
   )
 }

@@ -1,6 +1,13 @@
+.composer {
+  display: grid;
+  flex-shrink: 0;
+  gap: 10px;
+  width: 100%;
+  min-width: 0;
+}
+
 .wrapper {
   --line-height: 24px;
-  --input-padding-top: 12px;
   display: flex;
   flex-direction: column;
   box-sizing: border-box;
@@ -8,27 +15,8 @@
   cursor: text;
   font-size: 16px;
   line-height: var(--line-height);
-  border-radius: 24px;
-  border: 1px solid var(--dsw-alias-border-l2-darkmode-thin);
-  background: var(--dsw-specific-input-major);
-  overflow: hidden;
-}
-
-.session {
-  box-shadow:
-    0 4px 10px rgba(0, 0, 0, 0.02),
-    0 2px 4px rgba(0, 0, 0, 0.04);
-}
-
-.home {
-  box-shadow:
-    0 4px 12px 0 rgba(0, 0, 0, 0.02),
-    0 2px 2px 0 rgba(72, 104, 178, 0.01),
-    0 30px 60px 0 rgba(72, 104, 178, 0.03);
-
-  [data-ds-dark-theme] & {
-    box-shadow: none;
-  }
+  border-radius: var(--workspace-composer-radius);
+  position: relative;
 }
 
 .attachments {
@@ -173,9 +161,9 @@
   display: block;
   box-sizing: border-box;
   width: 100%;
-  min-height: calc(var(--line-height) * 2 + var(--input-padding-top));
+  min-height: calc(var(--line-height) * 2 + 32px);
   margin: 0;
-  padding: var(--input-padding-top) 12px 0 16px;
+  padding: 16px;
   border: none;
   font: inherit;
   line-height: inherit;
@@ -196,7 +184,7 @@
   caret-color: var(--dsw-alias-brand-text);
 
   &::placeholder {
-    color: var(--dsw-alias-label-caption);
+    color: var(--workspace-label-secondary);
     user-select: none;
   }
 }
@@ -206,10 +194,11 @@
   visibility: hidden;
 }
 
-@media not all and (min-width: 440px) {
+@media (max-width: 440px) {
   .textarea,
   .mirror {
-    min-height: calc(var(--line-height) * 1.25 + var(--input-padding-top));
+    min-height: calc(var(--line-height) * 1.25 + 28px);
+    padding-block: 14px;
   }
 }
 
@@ -220,17 +209,15 @@
 }
 
 @media not all and (min-width: 768px) {
-  .wrapper {
-    flex-shrink: 0;
-    max-height: calc(var(--app-viewport-height, 100dvh) - 120px);
+  .mirror {
+    max-height: max(64px, min(336px, calc(var(--app-viewport-height, 100dvh) - 176px)));
   }
 
   .textareaWrapper {
     min-height: 0;
   }
 
-  .attachments,
-  .functionRow {
+  .attachments {
     flex-shrink: 0;
   }
 }
@@ -239,94 +226,18 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  margin-top: 4px;
-  padding: 12px;
-}
-
-.toggles {
-  display: flex;
-  flex: 1;
-  align-items: center;
-  gap: 10px;
-  min-width: 0;
-}
-
-.collapsedToggles .toggleLabel {
-  display: none;
-}
-
-.toggle {
-  display: inline-flex;
-  flex-shrink: 0;
-  align-items: center;
-  justify-content: center;
-  gap: 4px;
-  height: 34px;
-  padding: 0 12px;
-  border-radius: 18px;
-  border: 1px solid var(--dsw-alias-border-l2);
-  background-color: transparent;
-  color: var(--dsw-alias-label-primary);
-  font: inherit;
-  font-size: 13px;
-  line-height: 20px;
-  font-weight: 500;
-  white-space: nowrap;
-  cursor: pointer;
-  user-select: none;
-  transition-property: border, background;
-  transition-duration: 0.2s;
-
-  &:hover:not(:disabled) {
-    background-color: var(--dsw-alias-interactive-bg-hover);
-  }
-
-  &:disabled {
-    opacity: 0.4;
-    cursor: not-allowed;
-  }
-
-  &.selected {
-    background-color: var(--dsw-alias-button-ghost-active-fill);
-    color: var(--dsw-alias-brand-text);
-    border-color: var(--dsw-alias-button-ghost-active-border);
-
-    &:hover {
-      background-color: var(--dsw-alias-button-ghost-active-hover);
-    }
-  }
+  padding-inline: 2px;
 }
 
 .right {
   display: flex;
   flex-shrink: 0;
   align-items: center;
-  gap: 4px;
+  gap: 8px;
   margin-left: auto;
 }
 
-.sendButton {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-  width: 34px;
-  height: 34px;
-  margin-left: 6px;
+.tool {
+  width: 40px;
   padding: 0;
-  border: none;
-  border-radius: 50%;
-  background: var(--dsw-alias-button-primary-fill);
-  color: var(--dsw-static-neutral-bluish-00);
-  cursor: pointer;
-  transition: background 0.2s ease;
-
-  &:not(.disabled):hover {
-    background: var(--dsw-alias-button-primary-hover);
-  }
-
-  &.disabled {
-    opacity: 0.4;
-    cursor: not-allowed;
-  }
 }

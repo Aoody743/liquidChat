@@ -25,25 +25,18 @@ export const SessionView = ({
       {isMobile ? (
         <MobileHeader title={title} />
       ) : (
-        <div className={styles.header} data-glass-clear="">
-          <div
-            className={clsx(styles.title, siderCollapsed && styles.withCollapsedSider)}
-            data-glass="pill"
-            data-glass-radius="12"
-          >
+        <header className={styles.header}>
+          <h1 className={clsx(styles.title, siderCollapsed && styles.withCollapsedSider)}>
             {title}
-          </div>
-        </div>
+          </h1>
+        </header>
       )}
       <MessageList
         session={session}
         streaming={streaming}
         footer={
-          <div className={styles.inputContainer} data-glass-clear="">
+          <div className={styles.inputContainer}>
             <ChatInput sessionId={session.id} />
-            <div className={styles.caveat} data-glass-caption="">
-              {t('contentCaveat')}
-            </div>
           </div>
         }
       />

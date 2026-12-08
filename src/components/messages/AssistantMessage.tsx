@@ -13,6 +13,7 @@ import { Button } from '../base/Button.js'
 import { Markdown } from '../markdown/Markdown.js'
 import { SiteThumbnails } from '../search/SiteLogo.js'
 import { toggleSearchPanel, useSearchPanel } from '../search/searchPanelState.js'
+import { GlassButton } from '../../glass/vendor/glass-button.js'
 import { ReadAloudButton } from './ReadAloudButton.js'
 import { CopyButton } from './CopyButton.js'
 import { ReplyArea } from './ReplyArea.js'
@@ -99,13 +100,14 @@ export const AssistantMessage = memo(function AssistantMessage({
             {notice.action === 'apiKey' ? (
               <>
                 {' '}
-                <button
+                <Button
                   type="button"
-                  className={styles.noticeAction}
+                  size="s"
+                  variant="outlined"
                   onClick={() => openSettings('data')}
                 >
                   {t('changeApiKey')}
-                </button>
+                </Button>
               </>
             ) : null}
             {notice.action === 'topUp' ? (
@@ -125,8 +127,11 @@ export const AssistantMessage = memo(function AssistantMessage({
         </div>
       ) : null}
       {!streaming && !refused && view.searchResults.length > 0 ? (
-        <div
-          className={clsx(styles.summary, panelEntry === summaryEntry && styles.summaryActive)}
+        <GlassButton
+          size="sm"
+          className={styles.summary}
+          aria-expanded={panelEntry === summaryEntry}
+          aria-controls={panelEntry === summaryEntry ? 'search-results' : undefined}
           onClick={() => toggleSearchPanel(summaryEntry, view.searchResults)}
         >
           <SiteThumbnails sources={view.searchResults} />
@@ -136,7 +141,7 @@ export const AssistantMessage = memo(function AssistantMessage({
               { count: view.searchResults.length }
             )}
           </span>
-        </div>
+        </GlassButton>
       ) : null}
       {streaming ? null : (
         <div className={styles.bottom}>

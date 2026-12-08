@@ -2,12 +2,10 @@ import clsx from 'clsx'
 import { useRef, useState, type ReactNode } from 'react'
 import {
   IconDarkOutline16,
-  IconDataOutline16,
   IconDownloadOutline16,
   IconFollowsystemOutline16,
   IconLightOutline16,
   IconLoadingOutline16,
-  IconSettingsOutline16,
   IconUploadOutline14,
 } from '../base/icons.js'
 import {
@@ -32,6 +30,8 @@ import { useTranslate, type TranslationKey, type TranslationMessage } from '../.
 import { Button } from '../base/Button.js'
 import { Modal } from '../base/Modal.js'
 import { Select } from '../base/Select.js'
+import { BackgroundControl } from '../../glass/BackgroundControl.js'
+import { GlassTabs } from '../../glass/vendor/glass-tabs.js'
 import { showToast } from '../base/toastState.js'
 import { ApiKeyConfirm, ApiKeyField, useApiKeyEditor } from './ApiKeyField.js'
 import { closeSettings, useSettingsDialog, type SettingsSection } from './settingsDialogState.js'
@@ -47,13 +47,13 @@ export const SettingsDialog = () => {
   return open ? <SettingsContent historyImport={historyImport} /> : null
 }
 
-const sections: { value: SettingsSection; label: TranslationKey; icon: ReactNode }[] = [
+const sections: { value: SettingsSection; label: TranslationKey }[] = [
+  { value: 'appearance', label: 'glassAppearanceTab' },
   {
     value: 'general',
     label: 'settingDialogAsideGeneralOptionLabel',
-    icon: <IconSettingsOutline16 />,
   },
-  { value: 'data', label: 'settingDialogAsideDataOptionLabel', icon: <IconDataOutline16 /> },
+  { value: 'data', label: 'settingDialogAsideDataOptionLabel' },
 ]
 
 const SettingsContent = ({
@@ -64,6 +64,7 @@ const SettingsContent = ({
   const t = useTranslate()
   const isMobile = useIsMobile()
   // 打开时按调用方指定的分组选中，之后在弹窗内切换
+  const demo = useSettings((state) => !state.apiKey)
   const [section, setSection] = useState(() => useSettingsDialog.getState().section)
   // 切换分组不丢失正在输入的 API Key
   const apiKeyEditor = useApiKeyEditor()
@@ -75,8 +76,8 @@ const SettingsContent = ({
       <Modal
         title={t('settings')}
         closable
-        className={styles.dialog}
-        mainClassName={styles.dialogMain}
+        className="glass-settings-sheet"
+        mainClassName={clsx(styles.dialogMain, 'glass-settings-main')}
         onClose={() => {
           if (!historyDelete.busy) {
             historyImport.dismiss()
@@ -84,25 +85,25 @@ const SettingsContent = ({
           }
         }}
       >
-        <div role="tablist" className={styles.navigation}>
-          {sections.map((item) => (
-            <button
-              key={item.value}
-              type="button"
-              role="tab"
-              aria-selected={section === item.value}
-              className={clsx(styles.navItem, section === item.value && styles.navItemActive)}
-              onClick={() => setSection(item.value)}
-            >
-              {item.icon}
-              {t(item.label)}
-            </button>
-          ))}
-        </div>
-        <div role="tabpanel" className={styles.content}>
-          {section === 'general' ? (
+        <GlassTabs
+          size="sm"
+          value={section}
+          aria-label={t('settings')}
+          className="glass-settings-nav"
+          options={sections.map((item) => ({
+            value: item.value,
+            label: t(item.label),
+          }))}
+          onValueChange={setSection}
+        />
+        <div className="glass-settings-content">
+          {section === 'appearance' ? (
             <>
+              <BackgroundControl t={t} />
               <ThemeSetting />
+            </>
+          ) : section === 'general' ? (
+            <>
               <LocaleSetting />
               <TtsVoiceSetting />
               <LocationSetting />
@@ -110,6 +111,7 @@ const SettingsContent = ({
           ) : (
             <>
               <ApiKeyField editor={apiKeyEditor} />
+              {demo ? <p className="glass-demo-status">{t('demoConnection')}</p> : null}
               <ImportHistory historyImport={historyImport} disabled={historyBusy} />
               <ExportHistory disabled={historyBusy} />
               <SettingCell
@@ -377,24 +379,17 @@ const ThemeSetting = () => {
   return (
     <div className={styles.theme}>
       {label}
-      <div role="radiogroup" aria-label={label} className={styles.themeOptions}>
-        {themeOptions.map((option) => (
-          <button
-            key={option.value}
-            type="button"
-            role="radio"
-            aria-checked={themePreference === option.value}
-            className={clsx(
-              styles.themeOption,
-              themePreference === option.value && styles.themeOptionSelected
-            )}
-            onClick={() => setThemePreference(option.value)}
-          >
-            {option.icon}
-            {t(option.label)}
-          </button>
-        ))}
-      </div>
+      <GlassTabs
+        value={themePreference}
+        aria-label={label}
+        size="sm"
+        options={themeOptions.map((option) => ({
+          value: option.value,
+          label: t(option.label),
+          icon: option.icon,
+        }))}
+        onValueChange={setThemePreference}
+      />
     </div>
   )
 }

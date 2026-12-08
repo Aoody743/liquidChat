@@ -4,8 +4,8 @@ import { useTranslate } from '../../i18n/index.js'
 import { IconEditOutline16, IconEllipsisOutline16, IconTrashOutline16 } from '../base/icons.js'
 import { renameSession, selectSession } from '../../services/chat/store.js'
 import type { SessionSummary } from '../../services/chat/types.js'
-import { IconButton } from '../base/IconButton.js'
-import { Menu } from '../base/Menu.js'
+import { GlassInput } from '../../glass/vendor/glass-input.js'
+import { GlassDropdownMenu, GlassDropdownMenuTrigger, GlassDropdownMenuContent, GlassDropdownMenuItem } from '../../glass/vendor/glass-dropdown-menu.js'
 import { closeMobileSider } from './mobileSiderState.js'
 import styles from './SessionItem.module.css'
 
@@ -30,10 +30,10 @@ export const SessionItem = memo(function SessionItem({
       }
     }
     return (
-      <input
+      <GlassInput
         className={styles.renameInput}
-        data-glass="input"
-        data-glass-radius="10"
+        aria-label={t('sessionItemMenuRenameOption')}
+        clearable={false}
         defaultValue={displayTitle}
         autoFocus
         onFocus={(event) => event.target.select()}
@@ -50,36 +50,35 @@ export const SessionItem = memo(function SessionItem({
   }
 
   return (
-    <div
-      className={clsx(styles.item, active && styles.active)}
-      onClick={() => {
-        selectSession(session.id)
-        closeMobileSider()
-      }}
-    >
-      <div className={styles.title}>{displayTitle}</div>
-      <div className={styles.action} onClick={(event) => event.stopPropagation()}>
-        <Menu
-          options={[
-            {
-              key: 'rename',
-              label: t('sessionItemMenuRenameOption'),
-              icon: <IconEditOutline16 />,
-              onSelect: () => setEditing(true),
-            },
-            {
-              key: 'delete',
-              label: t('delete'),
-              icon: <IconTrashOutline16 />,
-              danger: true,
-              onSelect: onDelete,
-            },
-          ]}
-        >
-          {({ toggle }) => (
-            <IconButton icon={<IconEllipsisOutline16 />} aria-label={t('more')} onClick={toggle} />
-          )}
-        </Menu>
+    <div className={clsx(styles.item, active && styles.active)}>
+      <button
+        type="button"
+        className={styles.title}
+        title={displayTitle}
+        aria-current={active ? 'true' : undefined}
+        onClick={() => {
+          selectSession(session.id)
+          closeMobileSider()
+        }}
+      >
+        <span>{displayTitle}</span>
+      </button>
+      <div className={styles.action}>
+        <GlassDropdownMenu>
+          <GlassDropdownMenuTrigger className="!size-8 !px-0" aria-label={t('more')}>
+            <IconEllipsisOutline16 />
+          </GlassDropdownMenuTrigger>
+          <GlassDropdownMenuContent align="end">
+            <GlassDropdownMenuItem onSelect={() => setEditing(true)}>
+              <IconEditOutline16 />
+              {t('sessionItemMenuRenameOption')}
+            </GlassDropdownMenuItem>
+            <GlassDropdownMenuItem onSelect={onDelete} destructive>
+              <IconTrashOutline16 />
+              {t('delete')}
+            </GlassDropdownMenuItem>
+          </GlassDropdownMenuContent>
+        </GlassDropdownMenu>
       </div>
     </div>
   )

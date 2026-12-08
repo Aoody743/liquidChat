@@ -13,28 +13,24 @@
   width: 100%;
   max-width: var(--message-list-max-width);
   margin: auto;
-  padding: 0 32px 64px;
+  padding: 0 32px min(15vh, 112px);
 }
 
 .greeting {
   display: flex;
   align-items: center;
   justify-content: center;
-  margin-bottom: 21px;
-  padding: 8px 20px;
-  border-radius: 18px;
-  font-size: 24px;
-  line-height: 32px;
-  font-weight: 600;
+  margin: 0 0 30px;
+  font-size: 34px;
+  line-height: 1.2;
+  font-weight: 650;
   text-align: center;
   color: var(--dsw-alias-label-primary);
 }
 
 @media (max-width: 439px) {
   .greeting {
-    font-size: 20px;
-    line-height: 28px;
-    font-weight: 500;
+    font-size: 30px;
   }
 }
 
@@ -49,22 +45,13 @@
     justify-content: flex-end;
     max-width: none;
     margin: 0;
-    padding: 0 16px env(safe-area-inset-bottom);
+    padding: 0 16px calc(var(--workspace-gutter) + env(safe-area-inset-bottom));
   }
 
   .greeting {
     flex-shrink: 0;
     margin: auto 0;
-  }
-
-  .caveat {
-    flex-shrink: 0;
-    width: 100%;
-    padding: 6px 0;
-    font-size: 11px;
-    line-height: 16px;
-    text-align: center;
-    color: var(--dsw-alias-label-tertiary);
-    user-select: none;
+    position: relative;
+    top: -12px;
   }
 }

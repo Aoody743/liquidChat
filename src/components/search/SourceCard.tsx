@@ -14,17 +14,15 @@ const formatPublishedAt = (value: string | null) => (value ? (formatDate(value, 
 export const SourceCard = ({ source, className }: { source: Source; className?: string }) => {
   const date = formatPublishedAt(source.publishedAt)
   return (
-    <a className={styles.anchor} href={source.url} target="_blank" rel="noreferrer">
-      <div className={clsx(styles.card, className)} data-glass="card" data-glass-radius="16">
-        <div className={styles.meta}>
-          <SiteLogo url={source.siteIcon} className={styles.siteIcon} />
-          {source.siteName ? <span className={styles.siteName}>{source.siteName}</span> : null}
-          {source.siteName && date ? <span className={styles.divider} /> : null}
-          {date ? <span className={styles.date}>{date}</span> : null}
-        </div>
-        <div className={styles.title}>{source.title}</div>
-        {source.snippet ? <div className={styles.snippet}>{source.snippet}</div> : null}
-      </div>
+    <a className={clsx(styles.card, className)} href={source.url} target="_blank" rel="noreferrer">
+      <span className={styles.meta}>
+        <SiteLogo url={source.siteIcon} className={styles.siteIcon} />
+        {source.siteName ? <span className={styles.siteName}>{source.siteName}</span> : null}
+        {source.siteName && date ? <span className={styles.divider} /> : null}
+        {date ? <span className={styles.date}>{date}</span> : null}
+      </span>
+      <span className={styles.title}>{source.title}</span>
+      {source.snippet ? <span className={styles.snippet}>{source.snippet}</span> : null}
     </a>
   )
 }

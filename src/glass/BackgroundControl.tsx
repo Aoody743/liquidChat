@@ -1,17 +1,27 @@
-import { useRef, useState } from 'react'
-import { useTranslate } from '../i18n/index.js'
+import { useEffect, useRef, useState } from 'react'
+import type { TranslationKey } from '../i18n/index.js'
 import {
   readBackgroundFile,
   setGlassBackground,
   useBackgroundMode,
 } from './backgroundStore.js'
 import { defaultGlassSettings, setGlassSettings, useGlassSettings } from './glassSettings.js'
-import type { GlassMode } from './capabilities.js'
 import type { GlassSettings } from './params.js'
+import { GlassTabs } from './vendor/glass-tabs.js'
+import { GlassButton } from './vendor/glass-button.js'
+import { RangeSlider } from './vendor/controls/RangeSlider.js'
+import { useTheme } from '../app/theme.js'
 
-/** Wallpaper switcher. Gradient is animated in the glass pass; image is a local file. */
-export const BackgroundControl = ({ mode: glassMode }: { mode: GlassMode }) => {
-  const t = useTranslate()
+export const BackgroundControl = ({ t }: { t: (key: TranslationKey) => string }) => {
+  const theme = useTheme()
+  const [glassRenderer, setGlassRenderer] = useState(document.body.dataset.glassRenderer)
+  useEffect(() => {
+    const updateRenderer = () => setGlassRenderer(document.body.dataset.glassRenderer)
+    const observer = new MutationObserver(updateRenderer)
+    observer.observe(document.body, { attributeFilter: ['data-glass-renderer'] })
+    updateRenderer()
+    return () => observer.disconnect()
+  }, [])
   const mode = useBackgroundMode()
   const inputRef = useRef<HTMLInputElement>(null)
   const [failed, setFailed] = useState(false)
@@ -23,45 +33,33 @@ export const BackgroundControl = ({ mode: glassMode }: { mode: GlassMode }) => {
   ]
 
   return (
-    <details className="glass-controls">
-      <summary className="glass-controls-trigger">{t('glassSettings')}</summary>
-      <div className="glass-controls-panel">
+    <div className="glass-appearance">
+      <div className="glass-controls-background">
         <div className="glass-controls-label">{t('glassBackgroundLabel')}</div>
-        <div className="glass-controls-group" role="group" aria-label={t('glassBackgroundLabel')}>
-          <button
-            type="button"
-            className={mode === 'blank' ? 'is-active' : undefined}
-            onClick={() => {
-              setFailed(false)
-              setGlassBackground({ mode: 'blank' })
-            }}
-          >
-            {t('glassBlank')}
-          </button>
-          <button
-            type="button"
-            className={mode === 'gradient' ? 'is-active' : undefined}
-            onClick={() => {
-              setFailed(false)
-              setGlassBackground({ mode: 'gradient' })
-            }}
-          >
-            {t('glassGradient')}
-          </button>
-          <button
-            type="button"
-            className={mode === 'image' ? 'is-active' : undefined}
-            onClick={() => inputRef.current?.click()}
-          >
-            {t('glassImage')}
-          </button>
-        </div>
+        <GlassTabs
+          size="sm"
+          value={mode}
+          aria-label={t('glassBackgroundLabel')}
+          options={[
+            { value: 'blank', label: t('glassBlank') },
+            { value: 'gradient', label: t('glassGradient') },
+            { value: 'image', label: t('glassImage') },
+          ]}
+          onValueChange={(value) => {
+            setFailed(false)
+            if (value === 'image') {
+              inputRef.current?.click()
+            } else {
+              setGlassBackground({ mode: value })
+            }
+          }}
+        />
         <input
           ref={inputRef}
-          className="glass-controls-file"
           type="file"
           accept="image/*"
           aria-label={t('glassImagePick')}
+          hidden
           onChange={(event) => {
             const file = event.target.files?.[0]
             event.target.value = ''
@@ -78,26 +76,31 @@ export const BackgroundControl = ({ mode: glassMode }: { mode: GlassMode }) => {
               })
           }}
         />
-        {failed ? <span className="glass-controls-error">{t('glassImageFailed')}</span> : null}
-        {sliders.map(({ key, label }) => (
-          <label className="glass-controls-slider" key={key}>
-            <span>{label}</span>
-            <input
-              type="range"
-              min="0"
-              max="100"
-              value={settings[key]}
-              disabled={glassMode === 'css' && key === 'refraction'}
-              onChange={(event) => setGlassSettings({ ...settings, [key]: Number(event.target.value) })}
-            />
-            <output>{settings[key]}</output>
-          </label>
-        ))}
-        {glassMode === 'css' ? <p className="glass-controls-hint">{t('glassCssHint')}</p> : null}
-        <button className="glass-controls-reset" type="button" onClick={() => setGlassSettings(defaultGlassSettings)}>
-          {t('glassReset')}
-        </button>
       </div>
-    </details>
+      {failed ? <span role="alert" className="glass-controls-error">{t('glassImageFailed')}</span> : null}
+      <div className="glass-appearance-sliders">
+        {sliders.map(({ key, label }) => (
+          <RangeSlider
+            key={key}
+            label={label}
+            theme={theme}
+            size="sm"
+            restFrost={0.65}
+            color={theme === 'dark' ? '#7397f8' : '#4b65d8'}
+            value={settings[key]}
+            min={0}
+            max={100}
+            disabled={glassRenderer === 'css' && key === 'refraction'}
+            onChange={(value) => setGlassSettings({ ...settings, [key]: value })}
+          />
+        ))}
+      </div>
+      <div className="glass-appearance-actions">
+        {glassRenderer === 'css' ? <p className="glass-controls-hint">{t('glassCssHint')}</p> : null}
+        <GlassButton size="sm" onClick={() => setGlassSettings(defaultGlassSettings)}>
+          {t('glassReset')}
+        </GlassButton>
+      </div>
+    </div>
   )
 }

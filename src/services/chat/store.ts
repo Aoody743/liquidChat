@@ -260,16 +260,16 @@ export const bindChatPersistence = () => {
   }
 }
 
-/** 按当前开关创建回复：深度思考对应 thinking，智能搜索控制 deepseek_web_search。 */
 const createReply = (): AssistantMessage => {
-  const { thinking, search } = useSettings.getState()
+  const { reasoningEffort } = useSettings.getState()
   return {
     id: createId(),
     role: 'assistant',
     createdAt: Date.now(),
     model: MODEL,
-    thinking,
-    search,
+    thinking: reasoningEffort !== 'none',
+    reasoningEffort: reasoningEffort === 'none' ? undefined : reasoningEffort,
+    search: false,
     prefix: true,
     status: 'pending',
     blocks: [],
@@ -714,13 +714,17 @@ export const continueReply = (sessionId: string, messageId: string) => {
   ) {
     return
   }
-  const { thinking, search } = useSettings.getState()
+  const { reasoningEffort } = useSettings.getState()
   const reply: AssistantMessage = {
     ...previous,
     // 未记录请求配置的回复，续写时使用默认模型和当前开关。
     model: previous.model ?? MODEL,
-    thinking: previous.thinking ?? thinking,
-    search: previous.search ?? search,
+    thinking: previous.thinking ?? (reasoningEffort !== 'none'),
+    reasoningEffort:
+      previous.thinking === undefined && reasoningEffort !== 'none'
+        ? reasoningEffort
+        : previous.reasoningEffort,
+    search: previous.search ?? false,
     status: 'pending',
     stopReason: undefined,
     stopDetails: undefined,
@@ -1028,6 +1032,9 @@ const streamReply = async (sessionId: string, initial: AssistantMessage, request
             system: SYSTEM_PROMPT,
             messages,
             thinking: { type: initial.thinking ? 'enabled' : 'disabled' },
+            ...(initial.thinking && initial.reasoningEffort
+              ? { output_config: { effort: initial.reasoningEffort } }
+              : {}),
             safety_check: SAFETY_CHECK,
             tools: serverTools(initial.search ?? false),
             ...(titleRequests.has(controller) ? { title: { enabled: true } } : {}),

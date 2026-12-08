@@ -1,7 +1,8 @@
+import { Dialog, DialogBackdrop, DialogContent } from '@ui-sdk/react/dialog'
 import clsx from 'clsx'
 import { useEffect, useMemo, useState } from 'react'
 import { useTranslate } from '../../i18n/index.js'
-import { IconPanelLeftOutline16, IconSettingsOutline16, NewChatIcon } from '../base/icons.js'
+import { IconPanelLeftOutline16, NewChatIcon } from '../base/icons.js'
 import { setSiderCollapsed } from '../../services/settings.js'
 import { groupSessions } from '../../services/chat/sessionGroups.js'
 import { newChat, removeSession, useChatStore } from '../../services/chat/store.js'
@@ -10,12 +11,12 @@ import { Button } from '../base/Button.js'
 import { IconButton } from '../base/IconButton.js'
 import { Modal } from '../base/Modal.js'
 import { showToast } from '../base/toastState.js'
-import { openSettings } from '../settings/settingsDialogState.js'
 import { closeMobileSider, useMobileSider } from './mobileSiderState.js'
 import { SessionItem } from './SessionItem.js'
 import styles from './Sider.module.css'
+import { GlassButton } from '../../glass/vendor/glass-button.js'
+import { ClearGlassSurface } from '../../glass/ClearGlassSurface.js'
 
-/** 展开的侧边栏：名称与收起按钮、开启新对话、按时间分组的会话列表、底部设置；移动端放在抽屉里，收起按钮关闭抽屉 */
 export const Sider = ({ mobile = false }: { mobile?: boolean }) => {
   const t = useTranslate()
   const sessions = useChatStore((state) => state.sessions)
@@ -50,37 +51,37 @@ export const Sider = ({ mobile = false }: { mobile?: boolean }) => {
   }, [])
 
   return (
-    <div className={clsx(styles.sider, mobile && styles.mobile)} data-glass="sidebar" data-glass-radius="24">
+    <ClearGlassSurface
+      className={clsx(styles.sider, mobile && styles.mobile)}
+      role="complementary"
+      aria-label={t('appName')}
+    >
       <div className={styles.top}>
         <div className={styles.appName}>{t('appName')}</div>
         <IconButton
-          size="m"
           icon={<IconPanelLeftOutline16 />}
           tooltip={t('collapseSiderbarButton')}
           tooltipPlacement="bottom"
           onClick={() => (mobile ? closeMobileSider() : setSiderCollapsed(true))}
         />
       </div>
-      <button
+      <GlassButton
         type="button"
+        icon={<NewChatIcon />}
+        iconPosition="start"
         className={styles.newChat}
-        data-glass="pill"
-        data-glass-radius="20"
         onClick={() => {
           newChat()
           closeMobileSider()
         }}
       >
-        <span className={styles.newChatIcon}>
-          <NewChatIcon />
-        </span>
         {t('newChat')}
-      </button>
+      </GlassButton>
       <div className={styles.listWrap}>
         <div className={styles.list}>
           {groups.map((group) => (
             <div key={group.key} className={styles.section}>
-              <div className={styles.sectionHeader} data-glass-sticky="">
+              <div className={styles.sectionHeader}>
                 {group.label}
               </div>
               {group.sessions.map((session) => (
@@ -94,18 +95,6 @@ export const Sider = ({ mobile = false }: { mobile?: boolean }) => {
             </div>
           ))}
         </div>
-      </div>
-      <div className={styles.bottom}>
-        <button
-          type="button"
-          className={styles.settings}
-          onClick={() => openSettings('general')}
-        >
-          <span className={styles.settingsIcon}>
-            <IconSettingsOutline16 />
-          </span>
-          <span className={styles.settingsLabel}>{t('settings')}</span>
-        </button>
       </div>
       {deleting ? (
         <Modal
@@ -144,22 +133,39 @@ export const Sider = ({ mobile = false }: { mobile?: boolean }) => {
           {t('deleteSessionWithFilesDescription')}
         </Modal>
       ) : null}
-    </div>
+    </ClearGlassSurface>
   )
 }
 
 /** 移动端抽屉：浮在页面上方，点空白区域关闭。 */
 export const MobileSider = () => {
+  const t = useTranslate()
   const open = useMobileSider((state) => state.open)
-  if (!open) {
-    return null
-  }
+  const [container, setContainer] = useState<HTMLDivElement | null>(null)
   return (
-    <>
-      <div className={styles.drawerMask} onClick={closeMobileSider} />
-      <div className={styles.drawer}>
-        <Sider mobile />
-      </div>
-    </>
+    <div ref={setContainer} className={styles.drawerStage}>
+      {container ? (
+        <Dialog
+          container={container}
+          modal
+          open={open}
+          onOpenChange={(nextOpen) => {
+            if (!nextOpen) {
+              closeMobileSider()
+            }
+          }}
+        >
+          <DialogBackdrop className={styles.drawerMask} data-glass-skip="" />
+          <DialogContent
+            inline
+            className={styles.drawer}
+            aria-label={t('appName')}
+            finalFocus={`button[aria-label="${CSS.escape(t('expandSiderbarButton'))}"]`}
+          >
+            <Sider mobile />
+          </DialogContent>
+        </Dialog>
+      ) : null}
+    </div>
   )
 }

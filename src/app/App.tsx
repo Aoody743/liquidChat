@@ -14,13 +14,15 @@ import { closeSearchPanel } from '../components/search/searchPanelState.js'
 import { SessionView } from '../components/session/SessionView.js'
 import { MobileHeader } from '../components/session/MobileHeader.js'
 import { Welcome } from '../components/session/Welcome.js'
-import { ensureApiKey } from '../components/settings/settingsDialogState.js'
+import { openSettings } from '../components/settings/settingsDialogState.js'
+import { IconSettingsOutline16 } from '../components/base/icons.js'
 import { SettingsDialog } from '../components/settings/SettingsDialog.js'
 import { Toast } from '../components/base/Toast.js'
 import { showToast } from '../components/base/toastState.js'
 import { onUploadNotice } from '../services/attachments.js'
 import { Button } from '../components/base/Button.js'
 import { GlassLayer } from '../glass/GlassLayer.js'
+import { GlassButton } from '../glass/vendor/glass-button.js'
 import { stopReadAloud } from '../services/speech/readAloud.js'
 import { CollapsedSider } from '../components/sider/CollapsedSider.js'
 import { closeMobileSider } from '../components/sider/mobileSiderState.js'
@@ -70,16 +72,22 @@ export const App = () => {
 
   useEffect(() => {
     void initChat()
-    // 首次打开先在设置里输入 API Key
-    ensureApiKey()
   }, [])
 
   return (
     <>
       <GlassLayer />
-      <div ref={frameRef} className={styles.frame} data-app-frame="" data-glass-clear="">
+      <div ref={frameRef} className={styles.frame} data-app-frame="">
         {isMobile ? <MobileSider /> : siderCollapsed ? null : <Sider />}
         <main className={styles.main}>
+          {!isMobile ? <GlassButton
+            type="button"
+            className={styles.settings}
+            icon={<IconSettingsOutline16 />}
+            title={t('settings')}
+            aria-label={t('settings')}
+            onClick={() => openSettings('appearance')}
+          /> : null}
           {saveError ? (
             <div className={styles.saveError} role="alert">
               <span>{t('sessionSaveFailed')}</span>

@@ -2,7 +2,8 @@ import clsx from 'clsx'
 import type { AnchorHTMLAttributes, ReactNode } from 'react'
 import { useTranslate } from '../../i18n/index.js'
 import { formatSize, getExtension } from '../../services/attachments.js'
-import { IconCloseFill14, IconRefreshOutline16 } from '../base/icons.js'
+import { IconCloseOutline16, IconRefreshOutline16 } from '../base/icons.js'
+import { IconButton } from '../base/IconButton.js'
 import { FileIcon } from './FileIcon.js'
 import styles from './FileCard.module.css'
 
@@ -42,45 +43,35 @@ export const FileCard = ({
     }
     description = error ?? t('uploadFileStatusFailed')
   }
-  const onClick = status === 'error' ? onRetry : undefined
+  const retry = status === 'error' ? onRetry : undefined
   const fileLink = status === 'done' ? link : undefined
+  const retryLabel = retry ? t('uploadRetry', { message: description }) : undefined
   return (
     <div
-      data-glass="card"
-      data-glass-radius="16"
       className={clsx(
         styles.card,
         onRemove && styles.editable,
         status === 'error' && (onRemove || onRetry) && styles.failed,
-        (onClick || fileLink) && styles.clickable
+        (retry || fileLink) && styles.clickable
       )}
-      title={
-        status === 'error'
-          ? onRetry
-            ? t('uploadRetry', { message: description })
-            : description
-          : name
-      }
-      onClick={onClick}
+      title={status === 'error' ? (retryLabel ?? description) : name}
     >
       <div className={clsx(styles.icon, status === 'error' && onRetry && styles.retry)}>{icon}</div>
       <div className={styles.content}>
         <div className={styles.caption}>{name}</div>
         <div className={styles.subCaption}>{description}</div>
       </div>
-      {fileLink && <a {...fileLink} aria-label={name} />}
+      {fileLink ? <a {...fileLink} className={styles.open} aria-label={name} /> : null}
+      {retry ? (
+        <button type="button" className={styles.open} aria-label={retryLabel} onClick={retry} />
+      ) : null}
       {onRemove ? (
-        <button
-          type="button"
-          className={clsx(styles.remove, status === 'error' && !onRetry && styles.invalidRemove)}
+        <IconButton
+          className={styles.remove}
+          icon={<IconCloseOutline16 />}
           aria-label={t('delete')}
-          onClick={(event) => {
-            event.stopPropagation()
-            onRemove()
-          }}
-        >
-          <IconCloseFill14 />
-        </button>
+          onClick={onRemove}
+        />
       ) : null}
     </div>
   )

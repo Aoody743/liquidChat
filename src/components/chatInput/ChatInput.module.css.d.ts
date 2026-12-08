@@ -1,7 +1,11 @@
 declare const styles: {
+  readonly "composer": string;
   readonly "wrapper": string;
-  readonly "session": string;
-  readonly "home": string;
+  readonly "textareaHidden": string;
+  readonly "attachmentFailed": string;
+  readonly "failedReason": string;
+  readonly "failedStatic": string;
+  readonly "invalidRemove": string;
   readonly "attachments": string;
   readonly "attachment": string;
   readonly "remove": string;
@@ -12,14 +16,8 @@ declare const styles: {
   readonly "textarea": string;
   readonly "mirror": string;
   readonly "functionRow": string;
-  readonly "toggles": string;
-  readonly "collapsedToggles": string;
-  readonly "toggleLabel": string;
-  readonly "toggle": string;
-  readonly "selected": string;
   readonly "right": string;
-  readonly "sendButton": string;
-  readonly "disabled": string;
+  readonly "tool": string;
 };
 export = styles;
 

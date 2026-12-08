@@ -56,6 +56,7 @@ export const createConfig = ({
     generator: { 'css/module': { localIdentName: '[local]-[hash:6]' } },
     rules: [
       { test: /\.module\.css$/, type: 'css/module', use: [cssLoader] },
+      { test: /glass-utilities\.css$/, enforce: 'pre', use: ['postcss-loader'] },
       { test: /\.css$/, exclude: /\.module\.css$/, type: 'css', use: [cssLoader] },
       {
         test: /\.(j|t)sx?$/,
