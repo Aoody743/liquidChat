@@ -35,5 +35,7 @@ export const setGlassSettings = (next: GlassSettings) => {
   } catch {
     // Keep the settings for this session if storage is unavailable.
   }
-  for (const listener of listeners) listener()
+  for (const listener of listeners) {
+    listener()
+  }
 }

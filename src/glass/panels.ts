@@ -37,11 +37,20 @@ const pool: Candidate[] = Array.from({ length: 96 }, () => ({
 // Essential surfaces should not disappear when a conversation contains more
 // glass elements than fit in the shader's uniform buffer.
 const priorityFor = (kind: string): number => {
-  if (kind === 'modal') return 0
-  if (kind === 'menu') return 1
-  if (kind === 'input') return 2
-  if (kind === 'sidebar' || kind === 'panel' || kind === 'bar') return 3
-  return 4
+  switch (kind) {
+    case 'modal':
+      return 0
+    case 'menu':
+      return 1
+    case 'input':
+      return 2
+    case 'sidebar':
+    case 'panel':
+    case 'bar':
+      return 3
+    default:
+      return 4
+  }
 }
 
 const defaultRadius = (kind: string): number => {
@@ -99,10 +108,11 @@ export const collectPanels = (view: PanelView): PanelBuffers => {
     const kind = el.dataset.glass || 'card'
     const radiusAttr = Number(el.dataset.glassRadius)
     const radius = Number.isFinite(radiusAttr) ? radiusAttr : defaultRadius(kind)
-    if (used >= pool.length) {
-      pool.push({ element: null, priority: 0, dist: 0, cx: 0, cy: 0, halfW: 0, halfH: 0, radius: 12, modal: 0 })
+    let item = pool[used]
+    if (!item) {
+      item = { element: null, priority: 0, dist: 0, cx: 0, cy: 0, halfW: 0, halfH: 0, radius: 12, modal: 0 }
+      pool[used] = item
     }
-    const item = pool[used]!
     const centerX = rect.left + rect.width / 2
     const centerY = rect.top + rect.height / 2
     const dx = centerX - view.cursorX
@@ -144,7 +154,9 @@ export const collectPanels = (view: PanelView): PanelBuffers => {
     extras[o + 1] = item.modal
   }
   for (const el of renderedElements) {
-    if (!nextRendered.has(el)) el.removeAttribute('data-glass-rendered')
+    if (!nextRendered.has(el)) {
+      el.removeAttribute('data-glass-rendered')
+    }
   }
   renderedElements = nextRendered
   return { count, rects, extras }
