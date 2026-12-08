@@ -15,7 +15,7 @@ export const SourceCard = ({ source, className }: { source: Source; className?: 
   const date = formatPublishedAt(source.publishedAt)
   return (
     <a className={styles.anchor} href={source.url} target="_blank" rel="noreferrer">
-      <div className={clsx(styles.card, className)}>
+      <div className={clsx(styles.card, className)} data-glass="card" data-glass-radius="16">
         <div className={styles.meta}>
           <SiteLogo url={source.siteIcon} className={styles.siteIcon} />
           {source.siteName ? <span className={styles.siteName}>{source.siteName}</span> : null}

@@ -92,6 +92,8 @@ const SettingsContent = ({
               role="tab"
               aria-selected={section === item.value}
               className={clsx(styles.navItem, section === item.value && styles.navItemActive)}
+              data-glass="pill"
+              data-glass-radius="12"
               onClick={() => setSection(item.value)}
             >
               {item.icon}
@@ -388,6 +390,8 @@ const ThemeSetting = () => {
               styles.themeOption,
               themePreference === option.value && styles.themeOptionSelected
             )}
+            data-glass="pill"
+            data-glass-radius="14"
             onClick={() => setThemePreference(option.value)}
           >
             {option.icon}

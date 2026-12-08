@@ -47,7 +47,14 @@ vec3 gradientBackground(vec2 uv, float time, float theme) {
   col = mix(col, mix(vec3(0.58, 0.76, 0.99), vec3(0.08, 0.28, 0.52), theme), exp(-db * db * 6.0));
   col = mix(col, mix(vec3(0.78, 0.68, 0.98), vec3(0.16, 0.14, 0.42), theme), exp(-dc * dc * 5.5));
   col = mix(col, mix(vec3(0.99, 0.90, 0.70), vec3(0.46, 0.22, 0.28), theme), exp(-dd * dd * 8.0));
-  col += 0.035 * sin((p.x + p.y) * 9.0 + time * 0.25);
+  float grid = max(
+    smoothstep(0.07, 0.02, abs(fract(uv.x * 16.0 + time * 0.02) - 0.5)),
+    smoothstep(0.07, 0.02, abs(fract(uv.y * 10.0) - 0.5))
+  );
+  col = mix(col, mix(vec3(0.12, 0.16, 0.28), vec3(0.92), theme), grid * 0.62);
+  float disc = smoothstep(0.16, 0.145, length(p - a));
+  disc = max(disc, smoothstep(0.12, 0.105, length(p - b)));
+  col = mix(col, mix(vec3(0.95, 0.35, 0.45), vec3(0.25, 0.55, 1.0), theme), disc);
   return clamp(col, 0.0, 1.0);
 }
 
@@ -135,6 +142,10 @@ uniform float u_darkEdgeFactor;
 uniform vec4 u_tint;
 uniform float u_shadow;
 uniform float u_scrim;
+uniform vec2 u_cursor;
+uniform float u_cursorRadius;
+uniform vec2 u_cursorStretch;
+uniform float u_merge;
 
 ${backgroundLib}
 
@@ -147,54 +158,90 @@ float sdBox(vec2 p, vec2 b) {
   return length(max(d, 0.0)) + min(max(d.x, d.y), 0.0);
 }
 
-// Superellipse, zero on |x/a|^n + |y/b|^n = 1. Distance is scaled by the
-// smaller radius (stable; the analytic gradient underflows for large n).
-// The normal is recovered in log space so the rim stays finite.
-float sdSuperellipse(vec2 p, vec2 b, float n, out vec2 normal) {
-  b = max(b, vec2(1.0));
-  n = clamp(n, 2.0, 8.0);
-  vec2 ap = abs(p);
-  vec2 q = ap / b;
-  float m = pow(pow(q.x, n) + pow(q.y, n), 1.0 / n);
-  float lx = n * log(max(q.x, 1e-4));
-  float ly = n * log(max(q.y, 1e-4));
-  float peak = max(lx, ly);
-  vec2 weight = vec2(exp(lx - peak), exp(ly - peak));
-  vec2 sgn = vec2(p.x < 0.0 ? -1.0 : 1.0, p.y < 0.0 ? -1.0 : 1.0);
-  vec2 dir = weight / b;
-  normal = length(dir) > 1e-5 ? normalize(dir) * sgn : vec2(0.0, 1.0);
-  return (m - 1.0) * min(b.x, b.y);
+float smin(float a, float b, float k) {
+  if (k <= 0.0) {
+    return min(a, b);
+  }
+  float h = clamp(0.5 + 0.5 * (b - a) / k, 0.0, 1.0);
+  return mix(b, a, h) - k * h * (1.0 - h);
 }
 
-void evaluateScene(vec2 frag, out float bodySdf, out vec2 bodyN, out float modalSdf, out vec2 modalN) {
-  bodySdf = 1e5;
-  modalSdf = 1e5;
-  bodyN = vec2(0.0, 1.0);
-  modalN = vec2(0.0, 1.0);
+float sdRoundedBox(vec2 p, vec2 b, float r) {
+  r = clamp(r, 0.0, min(b.x, b.y));
+  vec2 q = abs(p) - b + r;
+  return length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - r;
+}
+
+float sdCursor(vec2 frag) {
+  if (u_cursorRadius <= 1.0) {
+    return 1e5;
+  }
+  vec2 p = frag - u_cursor;
+  float stretch = length(u_cursorStretch);
+  vec2 axis = stretch > 0.5 ? u_cursorStretch / stretch : vec2(1.0, 0.0);
+  float along = dot(p, axis);
+  float across = length(p - axis * along);
+  float rx = u_cursorRadius + stretch;
+  float ry = u_cursorRadius * 0.86;
+  vec2 q = vec2(along / max(rx, 1.0), across / max(ry, 1.0));
+  return (length(q) - 1.0) * min(rx, ry);
+}
+
+float panelDistance(vec2 frag, int index) {
+  vec4 rect = u_rects[index];
+  return sdRoundedBox(frag - rect.xy, rect.zw, u_extras[index].x);
+}
+
+float bodyDistance(vec2 frag) {
+  float dist = sdCursor(frag);
+  float reach = max(u_merge, 1.0);
   for (int i = 0; i < MAX_PANELS; i++) {
     if (i >= u_count) {
       break;
     }
-    vec4 rect = u_rects[i];
-    vec2 p = frag - rect.xy;
-    float box = sdBox(p, rect.zw);
-    float isModal = u_extras[i].y;
-    float best = isModal > 0.5 ? modalSdf : bodySdf;
-    if (box > best && box > 0.0) {
+    if (u_extras[i].y > 0.5) {
       continue;
     }
-    vec2 nrm;
-    float dist = sdSuperellipse(p, rect.zw, u_extras[i].x, nrm);
-    if (isModal > 0.5) {
-      if (dist < modalSdf) {
-        modalSdf = dist;
-        modalN = nrm;
-      }
-    } else if (dist < bodySdf) {
-      bodySdf = dist;
-      bodyN = nrm;
+    vec2 p = frag - u_rects[i].xy;
+    float box = sdBox(p, u_rects[i].zw);
+    if (box > dist + reach && box > 0.0) {
+      continue;
+    }
+    dist = smin(dist, panelDistance(frag, i), u_merge);
+  }
+  return dist;
+}
+
+float modalDistance(vec2 frag) {
+  float dist = 1e5;
+  bool found = false;
+  float reach = max(u_merge, 1.0);
+  for (int i = 0; i < MAX_PANELS; i++) {
+    if (i >= u_count) {
+      break;
+    }
+    if (u_extras[i].y < 0.5) {
+      continue;
+    }
+    float next = panelDistance(frag, i);
+    if (!found) {
+      dist = next;
+      found = true;
+    } else if (next < dist + reach) {
+      dist = smin(dist, next, u_merge * 0.45);
     }
   }
+  return dist;
+}
+
+vec2 fieldNormal(vec2 frag, float modal) {
+  vec2 step = vec2(1.25, 0.0);
+  float dx = (modal > 0.5 ? modalDistance(frag + step.xy) : bodyDistance(frag + step.xy)) -
+    (modal > 0.5 ? modalDistance(frag - step.xy) : bodyDistance(frag - step.xy));
+  float dy = (modal > 0.5 ? modalDistance(frag + step.yx) : bodyDistance(frag + step.yx)) -
+    (modal > 0.5 ? modalDistance(frag - step.yx) : bodyDistance(frag - step.yx));
+  vec2 g = vec2(dx, dy);
+  return length(g) > 1e-4 ? normalize(g) : vec2(0.0, 1.0);
 }
 
 vec3 sampleDispersion(vec2 uv, vec2 offset, float factor, float sharpMix) {
@@ -221,10 +268,10 @@ vec3 shadeGlass(float sdfPx, vec2 normal) {
   vec2 aspect = vec2(u_dpr * u_resolution.y / max(u_resolution.x, 1.0), u_dpr);
   vec2 offset = -normal * edgeFactor * u_refDistance * aspect;
   float offsetLen = length(offset);
-  if (offsetLen > 0.12) {
-    offset *= 0.12 / offsetLen;
+  if (offsetLen > 0.22) {
+    offset *= 0.22 / offsetLen;
   }
-  float sharpMix = clamp(edgeFactor, 0.0, 1.0) * 0.72;
+  float sharpMix = clamp(edgeFactor, 0.0, 1.0) * 0.94;
   vec3 color = sampleDispersion(v_uv, offset, u_refDispersion, sharpMix);
   float luma = dot(color, vec3(0.2126, 0.7152, 0.0722));
   color = mix(vec3(luma), color, 1.18);
@@ -263,11 +310,16 @@ vec3 shadeGlass(float sdfPx, vec2 normal) {
 }
 
 void main() {
-  float bodySdf;
-  float modalSdf;
-  vec2 bodyN;
-  vec2 modalN;
-  evaluateScene(gl_FragCoord.xy, bodySdf, bodyN, modalSdf, modalN);
+  float bodySdf = bodyDistance(gl_FragCoord.xy);
+  float modalSdf = modalDistance(gl_FragCoord.xy);
+  vec2 bodyN = vec2(0.0, 1.0);
+  vec2 modalN = vec2(0.0, 1.0);
+  if (bodySdf < 96.0 * u_dpr) {
+    bodyN = fieldNormal(gl_FragCoord.xy, 0.0);
+  }
+  if (modalSdf < 96.0 * u_dpr) {
+    modalN = fieldNormal(gl_FragCoord.xy, 1.0);
+  }
   float bodyWidth = max(fwidth(bodySdf), 0.75);
   float modalWidth = max(fwidth(modalSdf), 0.75);
   bool hasModal = modalSdf < 1e4;

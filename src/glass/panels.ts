@@ -11,52 +11,25 @@ const extras = new Float32Array(MAX_GLASS_PANELS * 4)
 
 type Candidate = {
   kind: string
-  priority: number
-  area: number
+  dist: number
   cx: number
   cy: number
   halfW: number
   halfH: number
-  exponent: number
+  radius: number
   modal: number
 }
 
-const pool: Candidate[] = Array.from({ length: 64 }, () => ({
+const pool: Candidate[] = Array.from({ length: 96 }, () => ({
   kind: '',
-  priority: 0,
-  area: 0,
+  dist: 0,
   cx: 0,
   cy: 0,
   halfW: 0,
   halfH: 0,
-  exponent: 4,
+  radius: 12,
   modal: 0,
 }))
-
-const priorityFor = (kind: string): number => {
-  switch (kind) {
-    case 'modal':
-      return 0
-    case 'menu':
-      return 1
-    case 'input':
-      return 2
-    case 'sidebar':
-      return 3
-    case 'panel':
-      return 4
-    case 'bar':
-      return 5
-    case 'pill':
-      return 6
-    case 'bubble':
-      return 7
-    case 'card':
-      return 8
-    default:
-      return 9
-  }
-}
 
 const defaultRadius = (kind: string): number => {
   switch (kind) {
@@ -83,18 +56,13 @@ const defaultRadius = (kind: string): number => {
   }
 }
 
-const exponentFor = (radius: number, width: number, height: number): number => {
-  const maxRadius = Math.min(width, height) / 2
-  const roundness = maxRadius > 0.5 ? Math.min(1, Math.max(0, radius / maxRadius)) : 0
-  // n = 2 is an ellipse, ~4 a squircle, 8 a softly squared superellipse.
-  return 3.6 + (1 - roundness) * 4.4
-}
-
 export type PanelView = {
   width: number
   height: number
   scaleX: number
   scaleY: number
+  cursorX: number
+  cursorY: number
 }
 
 /** Read `[data-glass]` elements and pack the visible ones into shader uniforms. */
@@ -125,19 +93,22 @@ export const collectPanels = (view: PanelView): PanelBuffers => {
     if (!item) {
       break
     }
+    const centerX = rect.left + rect.width / 2
+    const centerY = rect.top + rect.height / 2
+    const dx = centerX - view.cursorX
+    const dy = centerY - view.cursorY
     item.kind = kind
-    item.priority = priorityFor(kind)
-    item.area = rect.width * rect.height
-    item.cx = (rect.left + rect.width / 2) * view.scaleX
-    item.cy = (view.height - (rect.top + rect.height / 2)) * view.scaleY
+    item.dist = kind === 'modal' ? -1 : dx * dx + dy * dy
+    item.cx = centerX * view.scaleX
+    item.cy = (view.height - centerY) * view.scaleY
     item.halfW = Math.max(1, (rect.width / 2) * view.scaleX)
     item.halfH = Math.max(1, (rect.height / 2) * view.scaleY)
-    item.exponent = exponentFor(radius, rect.width, rect.height)
+    item.radius = radius * ((view.scaleX + view.scaleY) * 0.5)
     item.modal = kind === 'modal' ? 1 : 0
     used += 1
   }
 
-  const ranked = pool.slice(0, used).sort((a, b) => a.priority - b.priority || b.area - a.area)
+  const ranked = pool.slice(0, used).sort((a, b) => a.dist - b.dist)
   const count = Math.min(MAX_GLASS_PANELS, ranked.length)
   rects.fill(0)
   extras.fill(0)
@@ -151,7 +122,7 @@ export const collectPanels = (view: PanelView): PanelBuffers => {
     rects[o + 1] = item.cy
     rects[o + 2] = item.halfW
     rects[o + 3] = item.halfH
-    extras[o] = item.exponent
+    extras[o] = item.radius
     extras[o + 1] = item.modal
   }
   return { count, rects, extras }

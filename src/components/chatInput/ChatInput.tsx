@@ -208,6 +208,8 @@ const Input = ({ sessionId }: { sessionId: string | null }) => {
             <button
               type="button"
               className={clsx(styles.toggle, thinking && styles.selected)}
+              data-glass="pill"
+              data-glass-radius="16"
               aria-label={t('thinkingSwitch')}
               aria-pressed={thinking}
               onClick={() => setThinking(!thinking)}
@@ -220,6 +222,8 @@ const Input = ({ sessionId }: { sessionId: string | null }) => {
             <button
               type="button"
               className={clsx(styles.toggle, search && styles.selected)}
+              data-glass="pill"
+              data-glass-radius="16"
               aria-label={t('search')}
               aria-pressed={search}
               onClick={() => setSearch(!search)}
@@ -266,6 +270,8 @@ const Input = ({ sessionId }: { sessionId: string | null }) => {
             <button
               type="button"
               className={styles.sendButton}
+              data-glass="pill"
+              data-glass-radius="17"
               aria-label={t('chatInputStopButtonTooltip')}
               onClick={() => {
                 stopReadAloud()
@@ -278,6 +284,8 @@ const Input = ({ sessionId }: { sessionId: string | null }) => {
             <button
               type="button"
               className={clsx(styles.sendButton, !canSend && styles.disabled)}
+              data-glass="pill"
+              data-glass-radius="17"
               aria-label={t('send')}
               aria-disabled={!canSend}
               onClick={send}

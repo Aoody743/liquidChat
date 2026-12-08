@@ -29,6 +29,16 @@ export const GlassLayer = () => {
   const themeRef = useRef(theme)
   const backgroundModeRef = useRef(backgroundMode)
   const imageRef = useRef<HTMLImageElement | null>(null)
+  const pointerRef = useRef({
+    x: 0,
+    y: 0,
+    sx: 0,
+    sy: 0,
+    vx: 0,
+    vy: 0,
+    active: false,
+    seen: false,
+  })
   themeRef.current = theme
   backgroundModeRef.current = backgroundMode
 
@@ -133,8 +143,30 @@ export const GlassLayer = () => {
       const cssWidth = canvasEl.clientWidth
       const cssHeight = canvasEl.clientHeight
       if (cssWidth >= 2 && cssHeight >= 2) {
+        const pointer = pointerRef.current
+        const step = Math.min(0.05, Math.max(0.001, dt / 1000))
+        if (pointer.active) {
+          pointer.vx += (pointer.x - pointer.sx) * 68 * step
+          pointer.vy += (pointer.y - pointer.sy) * 68 * step
+          const damp = Math.exp(-6.5 * step)
+          pointer.vx *= damp
+          pointer.vy *= damp
+          pointer.sx += pointer.vx * step
+          pointer.sy += pointer.vy * step
+        }
         const dpr = chooseDpr(cssWidth, cssHeight, quality)
         renderer.setViewport(cssWidth, cssHeight, dpr)
+        const scaleX = canvasEl.width / cssWidth
+        const scaleY = canvasEl.height / cssHeight
+        const flowing = pointer.active && !reduced.matches
+        renderer.setFlow({
+          x: pointer.sx * scaleX,
+          y: (cssHeight - pointer.sy) * scaleY,
+          radius: flowing ? 38 * scaleX : 0,
+          stretchX: Math.max(-110, Math.min(110, pointer.vx * 0.05 * scaleX)),
+          stretchY: Math.max(-110, Math.min(110, -pointer.vy * 0.05 * scaleY)),
+          merge: 78 * scaleX,
+        })
         renderer.setMaterial(materialForTheme(themeRef.current))
         const wallpaper = imageRef.current
         const useImage = backgroundModeRef.current === 'image' && wallpaper !== null
@@ -142,8 +174,10 @@ export const GlassLayer = () => {
         const panels = collectPanels({
           width: cssWidth,
           height: cssHeight,
-          scaleX: canvasEl.width / cssWidth,
-          scaleY: canvasEl.height / cssHeight,
+          scaleX,
+          scaleY,
+          cursorX: pointer.sx,
+          cursorY: pointer.sy,
         })
         const time = reduced.matches ? 0 : now / 1000
         renderer.render(time, panels)
@@ -159,8 +193,24 @@ export const GlassLayer = () => {
         frame = requestAnimationFrame(loop)
       }
     }
+    const onPointerMove = (event: PointerEvent) => {
+      const pointer = pointerRef.current
+      pointer.x = event.clientX
+      pointer.y = event.clientY
+      pointer.active = true
+      if (!pointer.seen) {
+        pointer.sx = pointer.x
+        pointer.sy = pointer.y
+        pointer.seen = true
+      }
+    }
+    const onPointerLeave = () => {
+      pointerRef.current.active = false
+    }
     canvas.addEventListener('webglcontextlost', onLost)
     document.addEventListener('visibilitychange', onVisibility)
+    window.addEventListener('pointermove', onPointerMove)
+    window.addEventListener('pointerleave', onPointerLeave)
     frame = requestAnimationFrame(loop)
 
     function onLost(event: Event) {
@@ -174,6 +224,8 @@ export const GlassLayer = () => {
       cancelAnimationFrame(frame)
       canvas.removeEventListener('webglcontextlost', onLost)
       document.removeEventListener('visibilitychange', onVisibility)
+      window.removeEventListener('pointermove', onPointerMove)
+      window.removeEventListener('pointerleave', onPointerLeave)
       renderer.dispose()
     }
   }, [mode])

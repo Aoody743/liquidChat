@@ -46,6 +46,8 @@ export const FileCard = ({
   const fileLink = status === 'done' ? link : undefined
   return (
     <div
+      data-glass="card"
+      data-glass-radius="16"
       className={clsx(
         styles.card,
         onRemove && styles.editable,

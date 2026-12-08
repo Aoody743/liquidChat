@@ -71,6 +71,16 @@ body.liquid-glass-webgl [data-glass] {
   background-image: none !important;
   border-color: transparent !important;
   box-shadow: none !important;
+  color: var(--dsw-alias-label-primary);
+}
+
+body.liquid-glass-webgl [data-glass-tone='danger'] {
+  color: var(--dsw-alias-state-error-primary);
+}
+
+body.liquid-glass-css [data-glass-tone='primary'],
+body.liquid-glass-css [data-glass-tone='danger'] {
+  color: var(--dsw-alias-label-primary);
 }
 
 body.liquid-glass-webgl [data-glass-overlay] {

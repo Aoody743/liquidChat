@@ -46,6 +46,8 @@ export const VoiceButton = ({
             recording && styles.recording,
             disabled && styles.disabled
           )}
+          data-glass="pill"
+          data-glass-radius="17"
           aria-label={label}
           aria-pressed={recording}
           aria-disabled={disabled}

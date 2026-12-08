@@ -50,11 +50,7 @@ export const Sider = ({ mobile = false }: { mobile?: boolean }) => {
   }, [])
 
   return (
-    <div
-      className={clsx(styles.sider, mobile && styles.mobile)}
-      data-glass="sidebar"
-      data-glass-radius="36"
-    >
+    <div className={clsx(styles.sider, mobile && styles.mobile)} data-glass-clear="">
       <div className={styles.top}>
         <div className={styles.appName}>{t('appName')}</div>
         <IconButton
@@ -68,6 +64,8 @@ export const Sider = ({ mobile = false }: { mobile?: boolean }) => {
       <button
         type="button"
         className={styles.newChat}
+        data-glass="pill"
+        data-glass-radius="20"
         onClick={() => {
           newChat()
           closeMobileSider()
@@ -98,7 +96,13 @@ export const Sider = ({ mobile = false }: { mobile?: boolean }) => {
         </div>
       </div>
       <div className={styles.bottom}>
-        <button type="button" className={styles.settings} onClick={() => openSettings('general')}>
+        <button
+          type="button"
+          className={styles.settings}
+          data-glass="pill"
+          data-glass-radius="14"
+          onClick={() => openSettings('general')}
+        >
           <span className={styles.settingsIcon}>
             <IconSettingsOutline16 />
           </span>

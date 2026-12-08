@@ -9,7 +9,7 @@ import styles from './MobileHeader.module.css'
 export const MobileHeader = ({ title }: { title?: string }) => {
   const t = useTranslate()
   return (
-    <div className={styles.header} data-glass="bar" data-glass-radius="0">
+    <div className={styles.header} data-glass-clear="">
       <IconButton
         size="xl"
         tone="primary"

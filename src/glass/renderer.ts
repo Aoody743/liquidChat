@@ -96,6 +96,14 @@ export class GlassRenderer {
   private halfWidth = 0
   private halfHeight = 0
   private dpr = 1
+  private flow = {
+    x: 0,
+    y: 0,
+    radius: 0,
+    stretchX: 0,
+    stretchY: 0,
+    merge: 64,
+  }
 
   constructor(canvas: HTMLCanvasElement) {
     const gl = canvas.getContext('webgl2', {
@@ -168,6 +176,17 @@ export class GlassRenderer {
     gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false)
     this.imageWidth = image.naturalWidth || image.width
     this.imageHeight = image.naturalHeight || image.height
+  }
+
+  setFlow(flow: {
+    x: number
+    y: number
+    radius: number
+    stretchX: number
+    stretchY: number
+    merge: number
+  }) {
+    this.flow = flow
   }
 
   setViewport(cssWidth: number, cssHeight: number, dpr: number) {
@@ -305,6 +324,10 @@ export class GlassRenderer {
     this.uniform4f(this.glassProgram, 'u_tint', material.tint[0], material.tint[1], material.tint[2], material.tint[3])
     this.uniform1f(this.glassProgram, 'u_shadow', material.shadow)
     this.uniform1f(this.glassProgram, 'u_scrim', panels.count > 0 ? material.scrim : 0)
+    this.uniform2f(this.glassProgram, 'u_cursor', this.flow.x, this.flow.y)
+    this.uniform1f(this.glassProgram, 'u_cursorRadius', this.flow.radius)
+    this.uniform2f(this.glassProgram, 'u_cursorStretch', this.flow.stretchX, this.flow.stretchY)
+    this.uniform1f(this.glassProgram, 'u_merge', this.flow.merge)
     gl.drawArrays(gl.TRIANGLES, 0, 6)
   }
 

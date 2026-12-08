@@ -14,7 +14,7 @@ export const SearchPanel = () => {
     return null
   }
   return (
-    <aside className={styles.panel} data-glass="panel" data-glass-radius="28">
+    <aside className={styles.panel} data-glass-clear="">
       <div className={styles.header}>
         <div role="heading" className={styles.title}>
           {t('searchResult')}

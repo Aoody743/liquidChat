@@ -32,6 +32,8 @@ export const SessionItem = memo(function SessionItem({
     return (
       <input
         className={styles.renameInput}
+        data-glass="input"
+        data-glass-radius="10"
         defaultValue={displayTitle}
         autoFocus
         onFocus={(event) => event.target.select()}
@@ -50,6 +52,8 @@ export const SessionItem = memo(function SessionItem({
   return (
     <div
       className={clsx(styles.item, active && styles.active)}
+      data-glass="row"
+      data-glass-radius="12"
       onClick={() => {
         selectSession(session.id)
         closeMobileSider()

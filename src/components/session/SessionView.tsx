@@ -25,8 +25,12 @@ export const SessionView = ({
       {isMobile ? (
         <MobileHeader title={title} />
       ) : (
-        <div className={styles.header} data-glass="bar" data-glass-radius="18">
-          <div className={clsx(styles.title, siderCollapsed && styles.withCollapsedSider)}>
+        <div className={styles.header} data-glass-clear="">
+          <div
+            className={clsx(styles.title, siderCollapsed && styles.withCollapsedSider)}
+            data-glass="pill"
+            data-glass-radius="12"
+          >
             {title}
           </div>
         </div>

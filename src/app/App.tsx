@@ -98,13 +98,7 @@ export const App = () => {
             {!ready || (activeId !== null && !session) ? (
               <div className={styles.loadingView}>
                 {isMobile ? <MobileHeader /> : null}
-                <div
-                  className={styles.loadingState}
-                  role="status"
-                  aria-live="polite"
-                  data-glass="card"
-                  data-glass-radius="20"
-                >
+                <div className={styles.loadingState} role="status" aria-live="polite">
                   <span>
                     {(!ready ? initError : sessionLoadError)
                       ? t(!ready ? 'sessionListLoadFailed' : 'sessionLoadFailed')
